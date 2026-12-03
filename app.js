@@ -293,14 +293,28 @@
   }
   $('micBtn').onclick = listen; $('qVoice').onclick = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); listen(); };
   function speak() {
-    const p = products.find((x) => x.id === state.sel); if (!p || !window.speechSynthesis) return;
+    const p = products.find((x) => x.id === state.sel); if (!p) return;
+    const text = `${p.name}. ${fmt(p) ? 'السعر ' + Number(String(p.price).replace(/[^\d]/g, '')) + ' دينار' : 'السعر عند الاستفسار'}`;
+    const note = (m) => { $('pDesc').textContent = m; };
+    if (!('speechSynthesis' in window)) { note('متصفحك ما يدعم القراءة بصوت. جرب متصفح Chrome.'); return; }
+    let done = false;
+    const go = () => {
+      if (done) return; done = true;
+      const vs = speechSynthesis.getVoices();
+      const v = vs.find((x) => /^ar[-_]/i.test(x.lang) || /^ar$/i.test(x.lang)) || vs.find((x) => /arab/i.test(x.name));
+      if (!v && vs.length) note('موبايلك ما بيه صوت عربي. من الإعدادات: خدمات Google للنطق ← تثبيت بيانات الصوت ← العربية.');
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = v ? v.lang : 'ar-SA'; if (v) u.voice = v; u.rate = 0.9; u.volume = 1;
+      u.onerror = () => note('ما اشتغل الصوت. تأكد إن صوت الموبايل مو صامت، وإن الصوت العربي مثبت.');
+      speechSynthesis.speak(u);
+      setTimeout(() => { if (speechSynthesis.paused) speechSynthesis.resume(); }, 300);
+    };
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(`${p.name}. ${fmt(p) ? 'السعر ' + Number(String(p.price).replace(/[^\d]/g, '')).toLocaleString('ar') + ' دينار' : 'السعر عند الاستفسار'}`);
-    u.lang = 'ar'; const v = speechSynthesis.getVoices().find((x) => /^ar/i.test(x.lang)); if (v) u.voice = v; u.rate = 0.9;
-    speechSynthesis.speak(u);
+    if (speechSynthesis.getVoices().length) setTimeout(go, 150);
+    else { speechSynthesis.onvoiceschanged = () => { speechSynthesis.onvoiceschanged = null; go(); }; setTimeout(go, 900); }
   }
+  if ('speechSynthesis' in window) speechSynthesis.getVoices();
   $('speakBtn').onclick = speak;
-  if (!window.speechSynthesis) $('speakBtn').style.display = 'none';
 
   // ===== معلومات الزبون =====
   const CF = ['custName', 'custPhone', 'custCity', 'custAddr'];
