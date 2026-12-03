@@ -292,26 +292,28 @@
     try { rec.start(); } catch (e) { rec = null; $('micBtn').classList.remove('rec'); }
   }
   $('micBtn').onclick = listen; $('qVoice').onclick = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); listen(); };
+  let ttsAudio = null;
   function speak() {
     const p = products.find((x) => x.id === state.sel); if (!p) return;
-    const text = `${p.name}. ${fmt(p) ? 'السعر ' + Number(String(p.price).replace(/[^\d]/g, '')) + ' دينار' : 'السعر عند الاستفسار'}`;
+    const pr = fmt(p) ? 'السعر ' + Number(String(p.price).replace(/[^\d]/g, '')) + ' دينار' : 'السعر عند الاستفسار';
+    const text = (String(p.name).slice(0, 150) + '. ' + pr);
     const note = (m) => { $('pDesc').textContent = m; };
-    if (!('speechSynthesis' in window)) { note('متصفحك ما يدعم القراءة بصوت. جرب متصفح Chrome.'); return; }
-    let done = false;
-    const go = () => {
-      if (done) return; done = true;
+    const btn = $('speakBtn');
+    if (ttsAudio) { ttsAudio.pause(); ttsAudio = null; }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    const fallback = () => {
+      if (!('speechSynthesis' in window)) { note('ما اشتغل الصوت. تأكد من الإنترنت وإن صوت الموبايل مو صامت.'); return; }
       const vs = speechSynthesis.getVoices();
-      const v = vs.find((x) => /^ar[-_]/i.test(x.lang) || /^ar$/i.test(x.lang)) || vs.find((x) => /arab/i.test(x.name));
-      if (!v && vs.length) note('موبايلك ما بيه صوت عربي. من الإعدادات: خدمات Google للنطق ← تثبيت بيانات الصوت ← العربية.');
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = v ? v.lang : 'ar-SA'; if (v) u.voice = v; u.rate = 0.9; u.volume = 1;
-      u.onerror = () => note('ما اشتغل الصوت. تأكد إن صوت الموبايل مو صامت، وإن الصوت العربي مثبت.');
+      const v = vs.find((x) => /^ar([-_]|$)/i.test(x.lang)) || vs.find((x) => /arab/i.test(x.name));
+      const u = new SpeechSynthesisUtterance(text); u.lang = v ? v.lang : 'ar-SA'; if (v) u.voice = v; u.rate = 0.9;
+      u.onerror = () => note('ما اشتغل الصوت. تأكد من الإنترنت وإن صوت الموبايل مو صامت.');
       speechSynthesis.speak(u);
-      setTimeout(() => { if (speechSynthesis.paused) speechSynthesis.resume(); }, 300);
     };
-    speechSynthesis.cancel();
-    if (speechSynthesis.getVoices().length) setTimeout(go, 150);
-    else { speechSynthesis.onvoiceschanged = () => { speechSynthesis.onvoiceschanged = null; go(); }; setTimeout(go, 900); }
+    const a = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q=' + encodeURIComponent(text));
+    ttsAudio = a; btn.style.opacity = '.6';
+    a.onended = a.onpause = () => { btn.style.opacity = ''; };
+    a.onerror = () => { btn.style.opacity = ''; fallback(); };
+    const pl = a.play(); if (pl && pl.catch) pl.catch(() => { btn.style.opacity = ''; fallback(); });
   }
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
   $('speakBtn').onclick = speak;
