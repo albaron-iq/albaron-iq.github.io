@@ -35,6 +35,28 @@
   ].map(([m, ks]) => [m, ks.map(norm)]);
   const makesOf = (name) => { const t = ' ' + norm(name) + ' '; const w = t.trim().split(' '); return MAKES.filter(([, ks]) => ks.some((k) => (k.includes(' ') ? t.includes(' ' + k) : w.some((x) => x.startsWith(k))))).map(([m]) => m); };
 
+
+  const IC = {
+    'الكل': '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    'عروض': '<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+    'بولبرن': '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="5.5" r="1.2"/><circle cx="12" cy="18.5" r="1.2"/><circle cx="5.5" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/>',
+    'فلاتر': '<ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5"/><path d="M8 9v8M12 9.5v8M16 9v8"/>',
+    'بريكات': '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M16 4.5a9 9 0 0 1 4.5 7"/>',
+    'عفشة وتعليق': '<path d="M8 3h8M8 21h8M7 6l10 2-10 2 10 2-10 2 10 2"/>',
+    'كهربائيات وحساسات': '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>',
+    'محرك وبنزين': '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6 8h6"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
+    'تبريد وتكييف': '<path d="M12 2v20M4.9 7l14.2 10M4.9 17 19.1 7M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+    'إضاءة ولمبات': '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+    'زيوت وسوائل': '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    'بودي وإكسسوارات': '<path d="M3 16v-3l2-5h14l2 5v3"/><path d="M3 16h18v2H3z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
+    'ناقل حركة وكلج': '<circle cx="6" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v10M12 7v10M18 7v5H6"/>',
+    'عدد وأدوات': '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z"/>',
+    'أخرى': '<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/>',
+    'تحتاج مراجعة': '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7v.5M12 17h.01"/>'
+  };
+  const CAR = '<path d="M3 16v-3l2-5h14l2 5v3"/><path d="M3 16h18v2H3z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>';
+  const svg = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+
   let products = [];
   let dups = {};
   const state = { cat: 'الكل', car: 'الكل', q: '', sel: null, qty: 1, limit: 40 };
@@ -125,17 +147,16 @@
     products.forEach((p) => { counts[p.category] = (counts[p.category] || 0) + 1; if (p.review) rev++; if (p.offer) off++; });
     const cats = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
     const all = [['الكل', products.length], ...(off ? [['عروض', off]] : []), ...cats.map((c) => [c, counts[c]]), ...(rev ? [[R, rev]] : [])];
-    $('chips').innerHTML = all.map(([c, n]) => `<button class="chip${c === state.cat ? ' on' : ''}${c === 'عروض' ? ' hot' : ''}" data-cat="${esc(c)}">${esc(c)} <small>${n}</small></button>`).join('');
+    $('chips').innerHTML = all.map(([c, n]) => `<button class="tile${c === state.cat ? ' on' : ''}${c === 'عروض' ? ' hot' : ''}" data-cat="${esc(c)}">${svg(IC[c] || IC['أخرى'])}${esc(c)}<small>${n}</small></button>`).join('');
     const carCount = {}; products.forEach((p) => p.cars.forEach((c) => { carCount[c] = (carCount[c] || 0) + 1; }));
     const cars = MAKES.map(([m]) => m).filter((m) => carCount[m]);
-    $('cars').innerHTML = `<option value="الكل">كل السيارات</option>` + cars.map((m) => `<option value="${esc(m)}"${m === state.car ? ' selected' : ''}>${esc(m)} (${carCount[m]})</option>`).join('');
-    $('cars').value = state.car;
+    $('cars').innerHTML = [['الكل', 'كل السيارات', products.length], ...cars.map((m) => [m, m, carCount[m]])].map(([v, l, n]) => `<button class="tile${v === state.car ? ' on' : ''}" data-car="${esc(v)}">${svg(v === 'الكل' ? IC['الكل'] : CAR)}${esc(l)}<small>${n}</small></button>`).join('');
     const plain = state.cat === 'الكل' && state.car === 'الكل' && !state.q.trim();
     $('fresh').hidden = !plain;
     if (plain) $('freshRow').innerHTML = products.filter((p) => !p.review).slice(0, 12).map((p) => `<button class="fcard" data-open="${esc(p.id)}">${thumb(p)}<span>${esc(p.name)}</span><b>${fmt(p) || 'استفسر'}</b></button>`).join('');
     const list = products.filter(matches);
     const shown = list.slice(0, state.limit);
-    $('count').textContent = plain ? '' : `${list.length} قطعة`;
+    $('count').textContent = plain ? 'كل القطع' : `${list.length} قطعة`;
     $('grid').innerHTML = list.length ? shown.map(card).join('') + (list.length > shown.length ? `<button class="more" data-more="1">عرض المزيد (${list.length - shown.length})</button>` : '')
       : '<div class="empty">ما لكينا قطعة بهذا الاسم. دز اسمها على الواتساب ونتأكدلك.</div>';
   }
@@ -206,7 +227,8 @@
     const t = e.target.closest('button,.sheet'); if (!t) return;
     if (t.classList.contains('sheet') && e.target === t) { closeSheets(); return; }
     if (t.dataset.close != null) { closeSheets(); return; }
-    if (t.dataset.cat) { state.cat = t.dataset.cat; state.limit = 40; render(); return; }
+    if (t.dataset.cat) { state.cat = t.dataset.cat; state.limit = 40; render(); $('count').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (t.dataset.car) { state.car = t.dataset.car; state.limit = 40; render(); return; }
     if (t.dataset.more) { state.limit += 40; render(); return; }
     if (t.dataset.open) { openProduct(t.dataset.open); return; }
     if (t.dataset.pic) { $('pImg').innerHTML = `<img src="img/${t.dataset.pic}.jpg" alt="">`; document.querySelectorAll('.pt').forEach((x) => x.classList.toggle('on', x === t)); return; }
@@ -215,7 +237,6 @@
     if (t.dataset.dec) { add(t.dataset.dec, -1); return; }
   });
   $('q').addEventListener('input', (e) => { state.q = e.target.value; state.limit = 40; render(); });
-  $('cars').addEventListener('change', (e) => { state.car = e.target.value; state.limit = 40; render(); });
   $('pInc').onclick = () => { state.qty++; $('pQty').textContent = state.qty; };
   $('pDec').onclick = () => { state.qty = Math.max(1, state.qty - 1); $('pQty').textContent = state.qty; };
   $('pAdd').onclick = () => { add(state.sel, state.qty); closeSheets(); };
@@ -243,6 +264,33 @@
     $('install').style.display = 'flex'; $('installBtn').style.display = 'none';
   }
   if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+  // ===== سهولة الاستعمال: صوت وواتساب =====
+  const WA = (C.whatsapp || '9647710000852').replace(/\D/g, '');
+  $('qPhoto').href = `https://wa.me/${WA}?text=${encodeURIComponent('السلام عليكم، رح ادزلكم صورة القطعة اللي احتاجها')}`;
+  $('qNote').href = `https://wa.me/${WA}?text=${encodeURIComponent('السلام عليكم، رح ادزلكم فويس بطلبي')}`;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  function listen() {
+    if (!SR) { window.open($('qNote').href, '_blank'); return; }
+    if (rec) { try { rec.stop(); } catch (e) {} return; }
+    rec = new SR(); rec.lang = 'ar-IQ'; rec.interimResults = true; rec.maxAlternatives = 1;
+    $('micBtn').classList.add('rec'); $('q').placeholder = 'احجي هسه… مثلاً طرمبة بنزين سوناتا';
+    rec.onresult = (ev) => { const t = Array.from(ev.results).map((r) => r[0].transcript).join(' '); $('q').value = t; state.q = t; state.limit = 40; render(); };
+    rec.onend = () => { rec = null; $('micBtn').classList.remove('rec'); $('q').placeholder = 'اكتب أو اضغط المايك واحجي'; if (state.q) $('count').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    rec.onerror = () => { try { rec.stop(); } catch (e) {} };
+    try { rec.start(); } catch (e) { rec = null; $('micBtn').classList.remove('rec'); }
+  }
+  $('micBtn').onclick = listen; $('qVoice').onclick = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); listen(); };
+  function speak() {
+    const p = products.find((x) => x.id === state.sel); if (!p || !window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(`${p.name}. ${fmt(p) ? 'السعر ' + Number(String(p.price).replace(/[^\d]/g, '')).toLocaleString('ar') + ' دينار' : 'السعر عند الاستفسار'}`);
+    u.lang = 'ar'; const v = speechSynthesis.getVoices().find((x) => /^ar/i.test(x.lang)); if (v) u.voice = v; u.rate = 0.9;
+    speechSynthesis.speak(u);
+  }
+  $('speakBtn').onclick = speak;
+  if (!window.speechSynthesis) $('speakBtn').style.display = 'none';
 
   load();
 })();
