@@ -146,6 +146,33 @@ header{background:var(--navy);color:#fff;padding:calc(16px + env(safe-area-inset
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed #E2E6EE;font-size:13px;font-weight:700}
 .hrow button{height:38px;border:0;border-radius:10px;background:var(--gold);color:var(--navy);font-weight:900;padding:0 12px}
 .lost{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 16px 130px;height:56px;border-radius:16px;background:#fff;border:2px dashed #1FA855;color:#11733A;font-weight:900;text-decoration:none;font-size:15px}
+.guidebar{margin:12px 16px 0;display:flex;gap:10px}
+.gb{flex:1;min-height:60px;border:0;border-radius:16px;background:linear-gradient(180deg,#FFE969,#F5D020);color:#1a1300;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 2px 0 #C9A227}
+.gb svg{width:30px;height:30px}
+.gb.sz{flex:0 0 72px;background:#fff;border:2px solid var(--line);box-shadow:none;font-size:22px}
+.qb.c{background:#0E1A2B}
+.quick{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.qb{min-height:84px!important;font-size:15px!important;flex-direction:row!important;gap:10px!important}
+.toast{position:fixed;left:50%;top:calc(20px + env(safe-area-inset-top));transform:translate(-50%,-140%);transition:transform .25s;background:#0E1A2B;color:#fff;border-radius:18px;padding:10px 16px 10px 10px;display:flex;align-items:center;gap:12px;font-weight:900;font-size:17px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw}
+.toast.show{transform:translate(-50%,0)}
+.toast img{width:52px;height:52px;border-radius:12px;object-fit:cover;background:#E7ECF5}
+.toast .ok{width:34px;height:34px;border-radius:50%;background:#1FA855;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.bar.bump{animation:bump .5s}
+@keyframes bump{30%{transform:scale(1.08)}}
+.ov{position:fixed;inset:0;background:rgba(14,26,43,.72);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+.ov.open{display:flex}
+.ovp{background:#fff;border-radius:24px;width:100%;max-width:460px;padding:20px 16px;display:flex;flex-direction:column;gap:12px;max-height:92vh;overflow-y:auto}
+.ovp h2{margin:0;font-size:22px;font-weight:900;text-align:center}
+.step{display:flex;align-items:center;gap:14px;border-radius:18px;background:#F4F5F7;padding:12px}
+.step .n{width:44px;height:44px;border-radius:50%;background:#0E1A2B;color:#fff;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step .ic{width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:34px;font-weight:900}
+.step .ic svg{width:34px;height:34px}
+.step p{margin:0;font-size:16px;font-weight:800;line-height:1.5}
+.bigbtn{min-height:60px;border:0;border-radius:16px;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}
+.bigbtn.y{background:#F5D020;color:#1a1300}.bigbtn.k{background:#0E1A2B;color:#fff}.bigbtn.g{background:#1FA855;color:#fff}
+.sendhint{display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:900;color:#11733A}
+.sendhint .arrow{width:64px;height:64px;border-radius:50%;background:#1FA855;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px}
+body.big{zoom:1.18}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important;color:#000;font-family:Arial,Cairo,sans-serif;padding:10mm}
 #printArea h1{font-size:22pt;margin:0}#printArea table{width:100%;border-collapse:collapse;margin-top:8mm;font-size:12pt}
@@ -176,10 +203,12 @@ header{background:var(--navy);color:#fff;padding:calc(16px + env(safe-area-inset
 </header>
 <main class="wrap">
   <div class="install" id="install"><span id="installText">ثبّت تطبيق البارون على موبايلك</span><button id="installBtn">تثبيت</button></div>
+  <div class="guidebar"><button type="button" class="gb" id="guideBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>شلون أطلب؟ اضغط واسمع</button><button type="button" class="gb sz" id="sizeBtn" aria-label="كبّر الكتابة">أ+</button></div>
   <section class="quick" aria-label="طرق سريعة للطلب">
     <button type="button" class="qb v" id="qVoice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>دوّر بالصوت</button>
     <a class="qb p" id="qPhoto" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>دز صورة القطعة</a>
     <a class="qb n" id="qNote" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 10v4M12 8v8M15 10v4"/></svg>اطلب بفويس</a>
+    <a class="qb c" id="qCall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>اتصل بينا</a>
   </section>
   <div class="sec"><h3>اختار سيارتك</h3><div class="tiles one" id="cars" aria-label="نوع السيارة"></div></div>
   <div class="sec"><h3>شنو تحتاج؟</h3><nav class="tiles" id="chips" aria-label="التصنيفات"></nav></div>
@@ -189,6 +218,7 @@ header{background:var(--navy);color:#fff;padding:calc(16px + env(safe-area-inset
   <section class="grid" id="grid"><div class="loading">جاري التحميل…</div></section>
   <a class="lost" id="lostBtn" target="_blank" rel="noopener">ما لكيت القطعة؟ اسألنا على الواتساب</a>
 </main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <button class="bar" id="bar"><span>عرض القائمة</span><span id="barCount">0 قطعة</span></button>
 <div class="sheet" id="productSheet" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج">
   <div class="panel">
@@ -217,7 +247,7 @@ header{background:var(--navy);color:#fff;padding:calc(16px + env(safe-area-inset
       <div class="sum" id="total"></div><div class="sum"><small id="code"></small></div>
       <div class="warn" id="minWarn"></div>
       <div class="sum" id="deliv"></div>
-      <div class="who"><b>معلومات الزبون (تنكتب بالقائمة)</b>
+      <div class="who"><b>معلومات الزبون (اختيارية، تنكتب بالقائمة)</b>
         <label class="field">اسم الزبون أو المحل<input id="custName" autocomplete="name"></label>
         <label class="field">رقم الهاتف<input id="custPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07xxxxxxxxx"></label>
         <label class="field">المحافظة<select id="custCity"><option value="">اختار المحافظة</option><option>بغداد</option><option>البصرة</option><option>نينوى</option><option>أربيل</option><option>النجف</option><option>كربلاء</option><option>بابل</option><option>ذي قار</option><option>الأنبار</option><option>ديالى</option><option>صلاح الدين</option><option>كركوك</option><option>واسط</option><option>ميسان</option><option>المثنى</option><option>القادسية</option><option>دهوك</option><option>السليمانية</option><option>حلبجة</option></select></label>
@@ -227,13 +257,34 @@ header{background:var(--navy);color:#fff;padding:calc(16px + env(safe-area-inset
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/></svg>
         دز القائمة على الواتساب
       </a>
+      <a class="bigbtn k" id="callCart" style="text-decoration:none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>ما تعرف؟ اتصل بينا</a>
       <div class="row2"><button class="sbtn" id="printBtn" type="button">قائمة PDF</button><button class="sbtn" id="shareCart" type="button">رابط القائمة</button></div>
     </div>
     <div class="hist" id="history"></div>
   </div>
 </div>
+<div class="ov" id="guideOv" role="dialog" aria-modal="true" aria-label="شلون تطلب">
+  <div class="ovp">
+    <h2>شلون تطلب؟ ٣ خطوات</h2>
+    <div class="step"><span class="n">١</span><span class="ic" style="background:#2457C5;color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><p>دوّر على القطعة بالصورة، أو اضغط المايك واحجي اسمها</p></div>
+    <div class="step"><span class="n">٢</span><span class="ic" style="background:#F5D020;color:#1a1300">+</span><p>اضغط الزر الأصفر <b>+</b> حتى تنضاف القطعة لقائمتك</p></div>
+    <div class="step"><span class="n">٣</span><span class="ic" style="background:#1FA855;color:#fff"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/></svg></span><p>افتح القائمة واضغط الزر الأخضر، وبالواتساب اضغط <b>إرسال</b></p></div>
+    <div class="step"><span class="n">؟</span><span class="ic" style="background:#0E1A2B;color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span><p>ما عرفت؟ دز صورة القطعة أو فويس أو اتصل بينا ونساعدك</p></div>
+    <button type="button" class="bigbtn y" id="guidePlay"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>اسمع الشرح</button>
+    <button type="button" class="bigbtn k" id="guideOk">فهمت ✓</button>
+  </div>
+</div>
+<div class="ov" id="sentOv" role="dialog" aria-modal="true" aria-label="طلبك">
+  <div class="ovp">
+    <h2>✓ هسه ينفتح الواتساب</h2>
+    <div class="sendhint"><span>بالواتساب اضغط زر الإرسال</span><span class="arrow">➤</span></div>
+    <p style="margin:0;text-align:center;font-weight:800;font-size:16px;color:#3A4558">إذا ما ضغطت إرسال، طلبك ما يوصلنا</p>
+    <button type="button" class="bigbtn g" id="sentAgain"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/></svg>افتح الواتساب مرة ثانية</button>
+    <button type="button" class="bigbtn k" id="sentOk">تمام ✓</button>
+  </div>
+</div>
 <div id="printArea"></div>
-<script src="config.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="config.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

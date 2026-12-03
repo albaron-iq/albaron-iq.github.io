@@ -28,6 +28,17 @@ for r in recs:
     if r.get('kind') == 'promo' or r.get('n') not in items: continue
     t = text(r); h = hashlib.sha1(t.encode()).hexdigest()[:16]
     if not os.path.exists(f'audio/{h}.mp3'): todo[h] = t
+
+UI = {
+ 'guide1': 'هلا بيك بوكالة البارون. حتى تطلب، دوّر على القطعة بالصورة، أو اضغط زر المايك واحجي اسم القطعة.',
+ 'guide2': 'بعدين اضغط الزر الأصفر، علامة الزائد، حتى تنضاف القطعة لقائمتك.',
+ 'guide3': 'من تخلص، اضغط زر عرض القائمة الأزرق جوة، وبعدين اضغط الزر الأخضر، وبالواتساب اضغط إرسال.',
+ 'guide4': 'إذا ما عرفت، اضغط دز صورة القطعة، أو اطلب بفويس، أو اتصل بينا، واحنا نساعدك.',
+ 'added': 'انضافت للقائمة',
+ 'sent': 'هسه راح ينفتح الواتساب. لا تنسى تضغط زر الإرسال، حتى يوصلنا طلبك.',
+}
+for k, t in UI.items():
+    if not os.path.exists(f'audio/ui_{k}.mp3'): todo['ui_' + k] = t
 print('todo', len(todo))
 t0 = time.time(); ok = 0
 for h, t in todo.items():

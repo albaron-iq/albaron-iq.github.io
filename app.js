@@ -243,18 +243,18 @@
     if (t.dataset.more) { state.limit += 40; render(); return; }
     if (t.dataset.open) { openProduct(t.dataset.open); return; }
     if (t.dataset.pic) { $('pImg').innerHTML = `<img src="img/${t.dataset.pic}.jpg" alt="">`; document.querySelectorAll('.pt').forEach((x) => x.classList.toggle('on', x === t)); return; }
-    if (t.dataset.add) { add(t.dataset.add, 1); t.textContent = '✓'; setTimeout(() => (t.textContent = '+'), 700); return; }
+    if (t.dataset.add) { add(t.dataset.add, 1); added(t.dataset.add, 1); t.textContent = '✓'; setTimeout(() => (t.textContent = '+'), 700); return; }
     if (t.dataset.inc) { add(t.dataset.inc, 1); return; }
     if (t.dataset.dec) { add(t.dataset.dec, -1); return; }
   });
   $('q').addEventListener('input', (e) => { state.q = e.target.value; state.limit = 40; render(); });
   $('pInc').onclick = () => { state.qty++; $('pQty').textContent = state.qty; };
   $('pDec').onclick = () => { state.qty = Math.max(1, state.qty - 1); $('pQty').textContent = state.qty; };
-  $('pAdd').onclick = () => { add(state.sel, state.qty); closeSheets(); };
+  $('pAdd').onclick = () => { add(state.sel, state.qty); added(state.sel, state.qty); closeSheets(); };
   $('shareBtn').onclick = share;
   const openCart = () => { renderCart(); renderHistory(); $('cartSheet').classList.add('open'); };
   $('cartBtn').onclick = openCart; $('bar').onclick = openCart;
-  $('sendWa').addEventListener('click', () => { saveHistory(); setTimeout(() => { code = orderCode(); renderCart(); }, 1500); });
+  $('sendWa').addEventListener('click', () => { setTimeout(() => { $('sentOv').classList.add('open'); ui('sent'); }, 400); saveHistory(); setTimeout(() => { code = orderCode(); renderCart(); }, 1500); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheets(); });
 
   $('shopName').textContent = C.shopName || 'وكالة البارون';
@@ -327,6 +327,47 @@
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
   $('speakBtn').onclick = speak;
 
+
+  // ===== مساعدة البسطاء: صوت الشرح، اتصال، تأكيد الإضافة =====
+  const TEL = 'tel:+' + WA;
+  $('qCall').href = TEL; $('callCart').href = TEL;
+  let uiAudio = null;
+  const ui = (k) => new Promise((res) => {
+    try { if (uiAudio) uiAudio.pause(); uiAudio = new Audio('audio/ui_' + k + '.mp3'); uiAudio.onended = res; uiAudio.onerror = res; const p = uiAudio.play(); if (p && p.catch) p.catch(res); } catch (e) { res(); }
+  });
+  let guideRun = 0;
+  async function playGuide() {
+    const id = ++guideRun;
+    for (const k of ['guide1', 'guide2', 'guide3', 'guide4']) { if (id !== guideRun) return; await ui(k); }
+  }
+  const openGuide = () => { $('guideOv').classList.add('open'); };
+  const closeGuide = () => { guideRun++; if (uiAudio) uiAudio.pause(); $('guideOv').classList.remove('open'); try { localStorage.setItem('albaron_seen', '1'); } catch (e) {} };
+  $('guideBtn').onclick = () => { openGuide(); playGuide(); };
+  $('guidePlay').onclick = playGuide;
+  $('guideOk').onclick = closeGuide;
+  $('guideOv').addEventListener('click', (e) => { if (e.target === $('guideOv')) closeGuide(); });
+  try { if (!localStorage.getItem('albaron_seen')) setTimeout(openGuide, 900); } catch (e) {}
+  $('sentOk').onclick = () => $('sentOv').classList.remove('open');
+  $('sentAgain').onclick = () => { window.open($('sendWa').href, '_blank'); };
+  // تكبير الكتابة
+  const setBig = (on) => { document.body.classList.toggle('big', on); try { localStorage.setItem('albaron_big', on ? '1' : ''); } catch (e) {} };
+  try { if (localStorage.getItem('albaron_big')) document.body.classList.add('big'); } catch (e) {}
+  $('sizeBtn').onclick = () => setBig(!document.body.classList.contains('big'));
+  // تأكيد الإضافة: صوت + اهتزاز + صورة
+  let actx = null, addN = 0, tt = null;
+  function ding() {
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = 880; o.type = 'sine'; g.gain.setValueAtTime(0.2, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.35);
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.35); } catch (e) {}
+  }
+  function added(id, n) {
+    const p = products.find((x) => x.id === id); if (!p) return;
+    ding(); try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+    if (++addN <= 2) setTimeout(() => ui('added'), 350);
+    $('toast').innerHTML = `${thumb(p)}<span>انضافت للقائمة${n > 1 ? ' (' + n + ')' : ''}</span><span class="ok">✓</span>`;
+    $('toast').classList.add('show'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('show'), 1800);
+    $('bar').classList.remove('bump'); void $('bar').offsetWidth; $('bar').classList.add('bump');
+  }
   // ===== معلومات الزبون =====
   const CF = ['custName', 'custPhone', 'custCity', 'custAddr'];
   try { const c = JSON.parse(localStorage.getItem('albaron_cust') || '{}'); CF.forEach((k) => { if (c[k]) $(k).value = c[k]; }); } catch (e) {}
