@@ -309,11 +309,20 @@
       u.onerror = () => note('ما اشتغل الصوت. تأكد من الإنترنت وإن صوت الموبايل مو صامت.');
       speechSynthesis.speak(u);
     };
-    const a = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q=' + encodeURIComponent(text));
-    ttsAudio = a; btn.style.opacity = '.6';
-    a.onended = a.onpause = () => { btn.style.opacity = ''; };
-    a.onerror = () => { btn.style.opacity = ''; fallback(); };
-    const pl = a.play(); if (pl && pl.catch) pl.catch(() => { btn.style.opacity = ''; fallback(); });
+    const play = (src, next) => {
+      const a = new Audio(src); ttsAudio = a; btn.style.opacity = '.6';
+      let failed = false; const fail = () => { if (failed) return; failed = true; btn.style.opacity = ''; next(); };
+      a.onended = () => { btn.style.opacity = ''; };
+      a.onerror = fail;
+      const pl = a.play(); if (pl && pl.catch) pl.catch(fail);
+    };
+    const live = () => play('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q=' + encodeURIComponent(text), fallback);
+    if (window.crypto && crypto.subtle) {
+      crypto.subtle.digest('SHA-1', new TextEncoder().encode(text)).then((b) => {
+        const h = [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
+        play('audio/' + h + '.mp3', live);
+      }).catch(live);
+    } else live();
   }
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
   $('speakBtn').onclick = speak;
