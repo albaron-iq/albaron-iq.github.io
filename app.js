@@ -166,6 +166,7 @@
     return `BR-${pad(d.getMonth() + 1)}${pad(d.getDate())}-${Math.floor(1000 + Math.random() * 9000)}`;
   }
   let code = orderCode();
+  let lastOrder = null;
 
   function renderCart() {
     const ids = Object.keys(cart); const count = ids.reduce((a, k) => a + cart[k], 0);
@@ -182,8 +183,12 @@
     $('total').textContent = count ? `المجموع التقريبي: ${total.toLocaleString('en-US')} د.ع${unknown ? ` + ${unknown} قطعة سعرها عند الاستفسار` : ''}` : '';
     $('code').textContent = count ? `رقم الطلب: ${code}` : '';
     const lines = ids.map((k, i) => { const p = products.find((x) => x.id === k); return p ? `${i + 1}- ${p.name} (رقم ${p.id}) × ${cart[k]}` : ''; }).filter(Boolean);
-    const who = [$('custName').value.trim(), $('custCity').value.trim()].filter(Boolean).join(' — ');
-    const msg = `السلام عليكم، طلب من موقع البارون\nرقم الطلب: ${code}\n${who ? who + '\n' : ''}\n${lines.join('\n')}\n\nعدد القطع: ${count}${total ? `\nالمجموع التقريبي: ${total.toLocaleString('en-US')} د.ع` : ''}`;
+    const cust = { name: $('custName').value.trim(), phone: $('custPhone').value.trim(), city: $('custCity').value, addr: $('custAddr').value.trim() };
+    const info = [cust.name && `الاسم: ${cust.name}`, cust.phone && `الهاتف: ${cust.phone}`, cust.city && `المحافظة: ${cust.city}`, cust.addr && `العنوان: ${cust.addr}`].filter(Boolean).join('\n');
+    $('minWarn').textContent = count && total && !unknown && total < 50000 ? `أقل قائمة للجملة 50,000 دينار. باقيلك ${(50000 - total).toLocaleString('en-US')} د.ع` : '';
+    $('deliv').textContent = count ? `أجرة التوصيل${cust.city ? ' إلى ' + cust.city : ''}: من 5,000 إلى 10,000 د.ع حسب المحافظة` : '';
+    const msg = `السلام عليكم، طلب من موقع البارون\nرقم الطلب: ${code}\n${info ? info + '\n' : ''}\n${lines.join('\n')}\n\nعدد القطع: ${count}${total ? `\nالمجموع التقريبي: ${total.toLocaleString('en-US')} د.ع` : ''}`;
+    lastOrder = { code, cust, total, unknown, count, items: ids.map((k) => [k, cart[k]]) };
     $('sendWa').href = `https://wa.me/${(C.whatsapp || '9647710000852').replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`;
     $('sendWa').style.opacity = count ? 1 : 0.5; $('sendWa').style.pointerEvents = count ? 'auto' : 'none';
   }
@@ -209,6 +214,11 @@
     if (location.hash.startsWith('#p-')) history.pushState(null, '', location.pathname + location.search);
   }
   function route() {
+    const cm = location.hash.match(/^#c-([\d._]+)$/);
+    if (cm) {
+      cart = {}; cm[1].split('_').forEach((x) => { const [k, q] = x.split('.'); if (products.find((p) => p.id === k)) cart[k] = Math.max(1, +q || 1); });
+      saveCart(); history.replaceState(null, '', location.pathname); openCart(); return;
+    }
     const m = location.hash.match(/^#p-(\d+)$/);
     if (m) openProduct(m[1], false); else $('productSheet').classList.remove('open');
   }
@@ -229,6 +239,7 @@
     if (t.dataset.close != null) { closeSheets(); return; }
     if (t.dataset.cat) { state.cat = t.dataset.cat; state.limit = 40; render(); $('count').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (t.dataset.car) { state.car = t.dataset.car; state.limit = 40; render(); return; }
+    if (t.dataset.reorder) { window.__reorder(+t.dataset.reorder); return; }
     if (t.dataset.more) { state.limit += 40; render(); return; }
     if (t.dataset.open) { openProduct(t.dataset.open); return; }
     if (t.dataset.pic) { $('pImg').innerHTML = `<img src="img/${t.dataset.pic}.jpg" alt="">`; document.querySelectorAll('.pt').forEach((x) => x.classList.toggle('on', x === t)); return; }
@@ -241,10 +252,9 @@
   $('pDec').onclick = () => { state.qty = Math.max(1, state.qty - 1); $('pQty').textContent = state.qty; };
   $('pAdd').onclick = () => { add(state.sel, state.qty); closeSheets(); };
   $('shareBtn').onclick = share;
-  const openCart = () => { renderCart(); $('cartSheet').classList.add('open'); };
+  const openCart = () => { renderCart(); renderHistory(); $('cartSheet').classList.add('open'); };
   $('cartBtn').onclick = openCart; $('bar').onclick = openCart;
-  $('custName').addEventListener('input', renderCart); $('custCity').addEventListener('input', renderCart);
-  $('sendWa').addEventListener('click', () => { setTimeout(() => { code = orderCode(); renderCart(); }, 1500); });
+  $('sendWa').addEventListener('click', () => { saveHistory(); setTimeout(() => { code = orderCode(); renderCart(); }, 1500); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheets(); });
 
   $('shopName').textContent = C.shopName || 'وكالة البارون';
@@ -291,6 +301,64 @@
   }
   $('speakBtn').onclick = speak;
   if (!window.speechSynthesis) $('speakBtn').style.display = 'none';
+
+  // ===== معلومات الزبون =====
+  const CF = ['custName', 'custPhone', 'custCity', 'custAddr'];
+  try { const c = JSON.parse(localStorage.getItem('albaron_cust') || '{}'); CF.forEach((k) => { if (c[k]) $(k).value = c[k]; }); } catch (e) {}
+  CF.forEach((k) => $(k).addEventListener(k === 'custCity' ? 'change' : 'input', () => {
+    try { localStorage.setItem('albaron_cust', JSON.stringify(Object.fromEntries(CF.map((x) => [x, $(x).value.trim()])))); } catch (e) {}
+    renderCart();
+  }));
+
+  // ===== رابط القائمة =====
+  $('shareCart').onclick = async () => {
+    const ids = Object.keys(cart); if (!ids.length) return;
+    const url = `${BASE}/#c-${ids.map((k) => k + '.' + cart[k]).join('_')}`;
+    try { if (navigator.share) { await navigator.share({ title: 'قائمة من وكالة البارون', url }); return; } } catch (e) { return; }
+    try { await navigator.clipboard.writeText(url); $('shareCart').textContent = 'انسخ ✓'; setTimeout(() => ($('shareCart').textContent = 'رابط القائمة'), 1500); }
+    catch (e) { window.open(`https://wa.me/?text=${encodeURIComponent(url)}`, '_blank'); }
+  };
+
+  // ===== قائمة PDF للطباعة =====
+  $('printBtn').onclick = () => {
+    renderCart(); const o = lastOrder; if (!o || !o.count) return;
+    const rows = o.items.map(([k, q], i) => {
+      const p = products.find((x) => x.id === k); if (!p) return '';
+      const n = Number(String(p.price || '').replace(/[^\d]/g, ''));
+      return `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td>${esc(k)}</td><td>${q}</td><td>${n ? n.toLocaleString('en-US') : '—'}</td><td>${n ? (n * q).toLocaleString('en-US') : '—'}</td></tr>`;
+    }).join('');
+    const c = o.cust;
+    $('printArea').innerHTML = `<h1>وكالة البارون</h1><div>قطع غيار السيارات · جملة فقط · واتساب 07710000852</div>
+      <div class="meta"><div>رقم الطلب: <b>${esc(o.code)}</b></div><div>التاريخ: ${new Date().toLocaleDateString('ar-IQ')}</div>
+      <div>الاسم: ${esc(c.name)}</div><div>الهاتف: ${esc(c.phone)}</div><div>المحافظة: ${esc(c.city)}</div><div>العنوان: ${esc(c.addr)}</div></div>
+      <table><thead><tr><th>ت</th><th>اسم القطعة</th><th>رقم</th><th>العدد</th><th>سعر المفرد</th><th>المجموع</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="tot">عدد القطع: ${o.count} · المجموع التقريبي: ${o.total.toLocaleString('en-US')} د.ع${o.unknown ? ` (+ ${o.unknown} قطعة سعرها عند الاستفسار)` : ''}</div>
+      <div class="small">الأسعار غير ثابتة وقابلة للتغيير، يتأكد السعر عند تجهيز الطلب. أجرة التوصيل من 5,000 إلى 10,000 دينار حسب المحافظة.</div>`;
+    setTimeout(() => window.print(), 150);
+  };
+
+  // ===== طلباتي السابقة =====
+  function getHist() { try { return JSON.parse(localStorage.getItem('albaron_hist') || '[]'); } catch (e) { return []; } }
+  function saveHistory() {
+    if (!lastOrder || !lastOrder.count) return;
+    const h = getHist().filter((x) => x.code !== lastOrder.code);
+    h.unshift({ ...lastOrder, date: new Date().toLocaleDateString('ar-IQ') });
+    try { localStorage.setItem('albaron_hist', JSON.stringify(h.slice(0, 10))); } catch (e) {}
+    renderHistory();
+  }
+  function renderHistory() {
+    const h = getHist();
+    $('history').innerHTML = h.length ? '<h4>طلباتي السابقة</h4>' + h.map((o, i) => `<div class="hrow"><span>${esc(o.date)} · ${o.count} قطعة${o.total ? ' · ' + o.total.toLocaleString('en-US') + ' د.ع' : ''}</span><button data-reorder="${i}">أعد الطلب</button></div>`).join('') : '';
+  }
+  window.__reorder = (i) => {
+    const o = getHist()[i]; if (!o) return;
+    cart = {}; o.items.forEach(([k, q]) => { if (products.find((p) => p.id === k)) cart[k] = q; });
+    saveCart(); renderCart();
+  };
+
+  // ===== ما لكيت القطعة؟ =====
+  const setLost = () => { $('lostBtn').href = `https://wa.me/${WA}?text=${encodeURIComponent('السلام عليكم، أريد قطعة' + (state.q.trim() ? ': ' + state.q.trim() : '') + ' — هل متوفرة عندكم؟')}`; };
+  setLost(); $('lostBtn').addEventListener('click', setLost);
 
   load();
 })();

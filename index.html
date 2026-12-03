@@ -133,6 +133,24 @@ header{background:var(--navy);color:#fff;padding:calc(16px + env(safe-area-inset
 .name{font-size:15px!important}
 .mini button{width:44px!important;height:44px!important;font-size:20px}
 .speak{display:flex;align-items:center;gap:6px}
+.who{border:1.5px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.who b{font-size:15px;font-weight:900}
+.field select{height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;font:inherit;font-size:16px;font-weight:600;background:#fff}
+.warn{background:#FDEEE7;color:#9A3412;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:800}
+.warn:empty,.sum:empty{display:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sbtn{height:50px;border:1.5px solid var(--navy);border-radius:14px;background:#fff;color:var(--navy);font-weight:900;font-size:14.5px}
+.hist{border-top:1px solid #EEF1F6;padding:14px 16px 20px}
+.hist h4{margin:0 0 8px;font-size:15px;font-weight:900}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed #E2E6EE;font-size:13px;font-weight:700}
+.hrow button{height:38px;border:0;border-radius:10px;background:var(--gold);color:var(--navy);font-weight:900;padding:0 12px}
+.lost{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 16px 130px;height:56px;border-radius:16px;background:#fff;border:2px dashed #1FA855;color:#11733A;font-weight:900;text-decoration:none;font-size:15px}
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important;color:#000;font-family:Arial,Cairo,sans-serif;padding:10mm}
+#printArea h1{font-size:22pt;margin:0}#printArea table{width:100%;border-collapse:collapse;margin-top:8mm;font-size:12pt}
+#printArea th,#printArea td{border:1px solid #000;padding:5px 6px;text-align:right}#printArea th{background:#eee}
+#printArea .meta{display:grid;grid-template-columns:1fr 1fr;gap:3mm 8mm;margin-top:5mm;font-size:12pt}
+#printArea .tot{margin-top:5mm;font-size:13pt;font-weight:bold}#printArea .small{font-size:10pt;margin-top:6mm}}
 </style>
 </head>
 <body>
@@ -168,6 +186,7 @@ header{background:var(--navy);color:#fff;padding:calc(16px + env(safe-area-inset
   <section class="fresh" id="fresh" hidden><h3>وصل حديثاً</h3><div class="frow" id="freshRow"></div></section>
   <div class="countline" id="count"></div>
   <section class="grid" id="grid"><div class="loading">جاري التحميل…</div></section>
+  <a class="lost" id="lostBtn" target="_blank" rel="noopener">ما لكيت القطعة؟ اسألنا على الواتساب</a>
 </main>
 <button class="bar" id="bar"><span>عرض القائمة</span><span id="barCount">0 قطعة</span></button>
 <div class="sheet" id="productSheet" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج">
@@ -195,16 +214,25 @@ header{background:var(--navy);color:#fff;padding:calc(16px + env(safe-area-inset
     <div class="terms" id="terms"></div>
     <div class="foot">
       <div class="sum" id="total"></div><div class="sum"><small id="code"></small></div>
-      <label class="field">اسم المحل أو الزبون (اختياري)<input id="custName" autocomplete="organization"></label>
-      <label class="field">المحافظة (اختياري)<input id="custCity"></label>
+      <div class="warn" id="minWarn"></div>
+      <div class="sum" id="deliv"></div>
+      <div class="who"><b>معلومات الزبون (تنكتب بالقائمة)</b>
+        <label class="field">اسم الزبون أو المحل<input id="custName" autocomplete="name"></label>
+        <label class="field">رقم الهاتف<input id="custPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07xxxxxxxxx"></label>
+        <label class="field">المحافظة<select id="custCity"><option value="">اختار المحافظة</option><option>بغداد</option><option>البصرة</option><option>نينوى</option><option>أربيل</option><option>النجف</option><option>كربلاء</option><option>بابل</option><option>ذي قار</option><option>الأنبار</option><option>ديالى</option><option>صلاح الدين</option><option>كركوك</option><option>واسط</option><option>ميسان</option><option>المثنى</option><option>القادسية</option><option>دهوك</option><option>السليمانية</option><option>حلبجة</option></select></label>
+        <label class="field">العنوان (المنطقة وأقرب نقطة دالة)<input id="custAddr" autocomplete="street-address"></label>
+      </div>
       <a class="wa" id="sendWa" target="_blank" rel="noopener">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/></svg>
         دز القائمة على الواتساب
       </a>
+      <div class="row2"><button class="sbtn" id="printBtn" type="button">قائمة PDF</button><button class="sbtn" id="shareCart" type="button">رابط القائمة</button></div>
     </div>
+    <div class="hist" id="history"></div>
   </div>
 </div>
-<script src="config.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<div id="printArea"></div>
+<script src="config.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
