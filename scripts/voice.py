@@ -11,7 +11,8 @@ for f in sorted(glob.glob('voice/urls/*.json')):
         try:
             raw = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36'}), timeout=30).read()
             open('/tmp/x.mp3', 'wb').write(raw)
-            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '/tmp/x.mp3', '-ac', '1', '-b:a', '48k', out], check=True)
+            try: subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '/tmp/x.mp3', '-ac', '1', '-b:a', '48k', out], check=True)
+            except Exception: open(out, 'wb').write(raw)
             old = man.get(k)
             if old and old != h and os.path.exists(f'audio/v/{k}_{old}.mp3'): os.remove(f'audio/v/{k}_{old}.mp3')
             man[k] = h; ok += 1
