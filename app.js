@@ -1,7 +1,7 @@
 (() => {
   const C = window.ALBARON_CONFIG || {};
   const R = 'تحتاج مراجعة';
-  const PARTS = 10;
+  const PARTS = 20;
   const BASE = 'https://albaron-iq.github.io';
   const $ = (id) => document.getElementById(id);
   const GEAR = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0E1A2B" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>';
@@ -94,7 +94,7 @@
         const category = e.category || r.category || 'أخرى';
         return { id: String(r.n), pid: pid[r.n], name, price: e.price !== undefined ? e.price : r.price, category, review, offer: !!e.offer,
           available: e.available !== false, hidden: !!e.hidden, cars: makesOf(name), key: norm(name + ' ' + category + ' ' + r.n) };
-      }).filter((p) => !p.hidden).sort((a, b) => Number(a.id) - Number(b.id));
+      }).filter((p) => !p.hidden).sort((a, b) => (a.pid === b.pid ? 0 : (BigInt(b.pid) > BigInt(a.pid) ? 1 : -1)));
     } catch (err) {
       $('grid').innerHTML = '<div class="empty">ما كدرنا نحمّل المنتجات. تأكد من النت وحدّث الصفحة.</div>';
       return;
