@@ -70,7 +70,7 @@
     const lines = ids.map((k, i) => { const p = products.find((x) => x.id === k); return p ? `${i + 1}- ${p.name} (رقم ${p.id}) × ${cart[k]}` : ''; }).filter(Boolean);
     const who = [$('custName').value.trim(), $('custCity').value.trim()].filter(Boolean).join(' — ');
     const msg = `السلام عليكم، طلب من تطبيق البارون:\n${who ? who + '\n' : ''}\n${lines.join('\n')}\n\nعدد القطع: ${count}`;
-    $('sendWa').href = `https://wa.me/${(C.whatsapp || '').replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`;
+    $('sendWa').href = `https://wa.me/${(C.whatsapp || '9647710000852').replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`;
     $('sendWa').style.opacity = count ? 1 : 0.5; $('sendWa').style.pointerEvents = count ? 'auto' : 'none';
   }
 
