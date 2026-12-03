@@ -2,6 +2,8 @@
 window.ALBARON_CONFIG = {
   // رقم واتساب الطلبات بالصيغة الدولية بدون + (مثال: 9647700000000). إذا فارغ، الزبون يختار جهة الاتصال بنفسه
   whatsapp: "9647710000852",
+  // جدول تعديلات الموظفين (Google Sheets)
+  sheetCsvUrl: "https://docs.google.com/spreadsheets/d/1K3RmhOw2mrDjjgQuzSx-slGHVxdFxt8kQ2Cnx4IdjXM/export?format=csv&gid=98829136",
   dataVersion: 1,
   shopName: "وكالة البارون",
   tagline: "قطع غيار السيارات · جملة فقط",
