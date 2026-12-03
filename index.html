@@ -67,7 +67,7 @@ header{background:var(--navy);color:#fff;padding:calc(16px + env(safe-area-inset
 .pimg img{width:100%;height:100%;object-fit:contain;background:#fff}
 .pbody{padding:18px 16px 20px;display:flex;flex-direction:column;gap:10px}
 .pbody h2{margin:0;font-size:22px;font-weight:900;line-height:1.35}
-.pprice{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pprice{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .pprice b{font-size:24px;font-weight:900}
 .pprice small{color:var(--muted);font-size:12.5px}
 .desc{color:#3A4558;font-size:14.5px;line-height:1.8;white-space:pre-line}
@@ -90,6 +90,27 @@ header{background:var(--navy);color:#fff;padding:calc(16px + env(safe-area-inset
 .wa{height:56px;border:0;border-radius:16px;background:var(--green);color:#fff;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
 .field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#3A4558}
 .field input{height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;font-weight:600}
+.filters{display:flex;gap:8px;align-items:center;padding:10px 16px 0}
+.filters select{flex:1;height:44px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-weight:700;padding:0 10px;color:var(--ink)}
+.filters .count{color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap}
+.chip.hot{border-color:#E0A100;background:#FFF4D6}
+.chip.hot.on{background:#E0A100;color:#1a1300}
+.off{position:absolute;top:8px;left:8px;background:#E0A100;color:#1a1300;font-size:11.5px;font-weight:800;border-radius:8px;padding:2px 8px}
+.fresh{padding:12px 0 2px}
+.fresh h3{margin:0 16px 8px;font-size:17px;font-weight:900}
+.frow{display:flex;gap:10px;overflow-x:auto;padding:0 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.frow::-webkit-scrollbar{display:none}
+.fcard{flex:0 0 132px;scroll-snap-align:start;border:0;padding:0;background:#fff;border-radius:14px;overflow:hidden;text-align:right;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(14,26,43,.08)}
+.fcard img{width:132px;height:132px;object-fit:cover;background:#E7ECF5}
+.fcard span{font-size:12.5px;font-weight:800;padding:6px 8px 0;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fcard b{font-size:12.5px;padding:2px 8px 8px;color:#0E1A2B}
+.pthumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 0}
+.pt{flex:0 0 58px;height:58px;border:2px solid transparent;border-radius:10px;padding:0;overflow:hidden;background:#E7ECF5}
+.pt.on{border-color:var(--gold)}
+.pt img{width:100%;height:100%;object-fit:cover}
+.share{height:44px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-weight:800;padding:0 14px}
+.sum{font-size:13.5px;font-weight:800;color:var(--ink)}
+.sum small{display:block;color:var(--muted);font-weight:700}
 </style>
 </head>
 <body>
@@ -113,8 +134,10 @@ header{background:var(--navy);color:#fff;padding:calc(16px + env(safe-area-inset
 </header>
 <main class="wrap">
   <div class="install" id="install"><span id="installText">ثبّت تطبيق البارون على موبايلك</span><button id="installBtn">تثبيت</button></div>
+  <div class="filters"><select id="cars" aria-label="نوع السيارة"><option value="الكل">كل السيارات</option></select><span class="count" id="count"></span></div>
   <nav class="chips" id="chips" aria-label="التصنيفات"></nav>
   <div class="note" id="priceNote"></div>
+  <section class="fresh" id="fresh" hidden><h3>وصل حديثاً</h3><div class="frow" id="freshRow"></div></section>
   <section class="grid" id="grid"><div class="loading">جاري التحميل…</div></section>
 </main>
 <button class="bar" id="bar"><span>عرض القائمة</span><span id="barCount">0 قطعة</span></button>
@@ -122,10 +145,11 @@ header{background:var(--navy);color:#fff;padding:calc(16px + env(safe-area-inset
   <div class="panel">
     <div class="phead"><b>تفاصيل القطعة</b><button class="close" data-close aria-label="إغلاق">✕</button></div>
     <div class="pimg" id="pImg"></div>
+    <div class="pthumbs" id="pThumbs"></div>
     <div class="pbody">
       <div class="cat" id="pCat"></div>
       <h2 id="pName"></h2>
-      <div class="pprice"><b id="pPrice"></b><small id="pUpdated"></small></div>
+      <div class="pprice"><b id="pPrice"></b><button class="share" id="shareBtn" type="button">مشاركة</button></div>
       <div class="note" style="margin:0" id="pNote"></div>
       <div class="desc" id="pDesc"></div>
       <div class="qtyrow">
@@ -141,6 +165,7 @@ header{background:var(--navy);color:#fff;padding:calc(16px + env(safe-area-inset
     <div id="cartList"></div>
     <div class="terms" id="terms"></div>
     <div class="foot">
+      <div class="sum" id="total"></div><div class="sum"><small id="code"></small></div>
       <label class="field">اسم المحل أو الزبون (اختياري)<input id="custName" autocomplete="organization"></label>
       <label class="field">المحافظة (اختياري)<input id="custCity"></label>
       <a class="wa" id="sendWa" target="_blank" rel="noopener">
@@ -150,7 +175,7 @@ header{background:var(--navy);color:#fff;padding:calc(16px + env(safe-area-inset
     </div>
   </div>
 </div>
-<script src="config.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
