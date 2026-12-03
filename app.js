@@ -92,6 +92,7 @@
       const pid = {}; items.forEach((it) => { pid[it.n] = it.pid; });
       const edits = await get('data/edits.json').catch(() => ({}));
       dups = await get('data/dups.json').catch(() => ({}));
+      fetch('data/voice.json?t=' + Date.now()).then((r) => r.json()).then((j) => { VOICE = j || {}; }).catch(() => {});
       // تعديلات الموظفين من جدول Google
       if (C.sheetCsvUrl) {
         try {
@@ -293,6 +294,7 @@
   }
   $('micBtn').onclick = listen; $('qVoice').onclick = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); listen(); };
   let ttsAudio = null;
+  let VOICE = {};
   function speak() {
     const p = products.find((x) => x.id === state.sel); if (!p) return;
     const pr = fmt(p) ? 'السعر ' + Number(String(p.price).replace(/[^\d]/g, '')) + ' دينار' : 'السعر عند الاستفسار';
@@ -317,12 +319,16 @@
       const pl = a.play(); if (pl && pl.catch) pl.catch(fail);
     };
     const live = () => play('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q=' + encodeURIComponent(text), fallback);
+    if (VOICE[p.id]) { play('audio/v/' + p.id + '_' + VOICE[p.id] + '.mp3', old); return; }
+    old();
+    function old() {
     if (window.crypto && crypto.subtle) {
       crypto.subtle.digest('SHA-1', new TextEncoder().encode(text)).then((b) => {
         const h = [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
         play('audio/' + h + '.mp3', live);
       }).catch(live);
     } else live();
+    }
   }
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
   $('speakBtn').onclick = speak;
@@ -333,7 +339,7 @@
   $('qCall').href = TEL; $('callCart').href = TEL;
   let uiAudio = null;
   const ui = (k) => new Promise((res) => {
-    try { if (uiAudio) uiAudio.pause(); uiAudio = new Audio('audio/ui_' + k + '.mp3'); uiAudio.onended = res; uiAudio.onerror = res; const p = uiAudio.play(); if (p && p.catch) p.catch(res); } catch (e) { res(); }
+    try { if (uiAudio) uiAudio.pause(); uiAudio = new Audio(VOICE['ui_' + k] ? 'audio/v/ui_' + k + '_' + VOICE['ui_' + k] + '.mp3' : 'audio/ui_' + k + '.mp3'); uiAudio.onended = res; uiAudio.onerror = res; const p = uiAudio.play(); if (p && p.catch) p.catch(res); } catch (e) { res(); }
   });
   let guideRun = 0;
   async function playGuide() {
