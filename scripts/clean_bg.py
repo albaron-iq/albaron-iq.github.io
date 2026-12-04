@@ -12,8 +12,11 @@ T0 = time.time()
 os.makedirs('clean', exist_ok=True)
 os.makedirs('thumb', exist_ok=True)
 skip = set(json.load(open('data/bg_skip.json'))) if os.path.exists('data/bg_skip.json') else set()
+VERSION = 2
 failed_path = 'data/bg_failed.json'
+done_path = 'data/bg_done.json'
 failed = set(json.load(open(failed_path))) if os.path.exists(failed_path) else set()
+donev = json.load(open(done_path)) if os.path.exists(done_path) else {}
 
 
 def canvas():
@@ -27,16 +30,31 @@ def canvas():
 BG = canvas()
 
 
+def is_label(rgb, mask, sl, H):
+    ys, xs = sl; h = ys.stop - ys.start; w = xs.stop - xs.start
+    if w / max(h, 1) < 1.7 or h > 0.28 * H:
+        return False
+    px = rgb[ys, xs][mask[ys, xs]]
+    if len(px) == 0:
+        return False
+    mx = px.max(1); mn = px.min(1)
+    white = ((mn > 200) & ((mx - mn) < 30)).mean(); black = (mx < 60).mean()
+    return white > 0.55 or black > 0.55 or (white + black) > 0.75
+
+
 def clean_alpha(cut):
-    a = np.asarray(cut.getchannel('A')).astype(np.uint8)
+    arr = np.asarray(cut).astype(np.uint8); rgb = arr[..., :3].astype(int); a = arr[..., 3]
     m = ndimage.binary_closing(a > 40, iterations=3)
     lab, n = ndimage.label(m)
     if n == 0:
         return None, 0
-    areas = ndimage.sum(m, lab, range(1, n + 1))
-    big = areas.max(); keep = np.zeros(n + 1, bool)
-    for i, sl in enumerate(ndimage.find_objects(lab)):
-        ar = areas[i]; h = sl[0].stop - sl[0].start; w = sl[1].stop - sl[1].start
+    areas = ndimage.sum(m, lab, range(1, n + 1)); sls = ndimage.find_objects(lab); H = a.shape[0]
+    cand = [i for i in range(n) if not is_label(rgb, lab == i + 1, sls[i], H)]
+    if not cand:
+        return None, 0
+    big = max(areas[i] for i in cand); keep = np.zeros(n + 1, bool)
+    for i in cand:
+        ar = areas[i]; h = sls[i][0].stop - sls[i][0].start; w = sls[i][1].stop - sls[i][1].start
         if ar == big:
             keep[i + 1] = True; continue
         if ar < 0.06 * big:
@@ -84,8 +102,7 @@ def process(src):
 
 done = 0
 todo = [f for f in sorted(glob.glob('img/*.jpg'), reverse=True)
-        if os.path.basename(f)[:-4] not in skip and os.path.basename(f)[:-4] not in failed
-        and not os.path.exists('clean/' + os.path.basename(f))]
+        if os.path.basename(f)[:-4] not in skip and donev.get(os.path.basename(f)[:-4], 0) < VERSION]
 print('todo', len(todo))
 for f in todo:
     if time.time() - T0 > BUDGET:
@@ -95,11 +112,18 @@ for f in todo:
         out = process(f)
     except Exception as e:
         print('error', pid, e); out = None
+    donev[pid] = VERSION
     if out is None:
-        failed.add(pid); continue
-    out.save(f'clean/{pid}.jpg', 'JPEG', quality=86, optimize=True, progressive=True)
+        failed.add(pid)
+        if os.path.exists(f'clean/{pid}.jpg'):
+            os.remove(f'clean/{pid}.jpg')
+        out = Image.open(f).convert('RGB')
+    else:
+        failed.discard(pid)
+        out.save(f'clean/{pid}.jpg', 'JPEG', quality=86, optimize=True, progressive=True)
     t = out.copy(); t.thumbnail((640, 640), Image.LANCZOS)
     t.save(f'thumb/{pid}.jpg', 'JPEG', quality=82, optimize=True, progressive=True)
     done += 1
 json.dump(sorted(failed), open(failed_path, 'w'))
-print('cleaned', done, 'failed', len(failed), 'left', len(todo) - done)
+json.dump(donev, open(done_path, 'w'))
+print('processed', done, 'failed', len(failed), 'left', len(todo) - done)

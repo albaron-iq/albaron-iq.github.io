@@ -34,7 +34,7 @@ jobs:
         run: |
           git config user.name "albaron-bot"
           git config user.email "albaron-bot@users.noreply.github.com"
-          git add thumb p audio clean data/bg_failed.json
+          git add -A thumb p audio clean data/bg_failed.json data/bg_done.json
           if ! git diff --cached --quiet; then git commit -m "صور مصغرة وصفحات وأصوات القطع" && git pull --rebase -q && git push; fi
       - name: rebuild pages
         env:
