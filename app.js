@@ -217,7 +217,7 @@
     const p = products.find((x) => x.id === id); if (!p) return;
     state.sel = id; state.qty = 1;
     const pics = [p.pid, ...(dups[p.id] || [])];
-    $('pImg').innerHTML = `<img src="img/${p.pid}.jpg" alt="${esc(p.name)}" onerror="this.style.display='none'">`;
+    $('pImg').innerHTML = `<img src="clean/${p.pid}.jpg" alt="${esc(p.name)}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/${p.pid}.jpg'}else{this.style.display='none'}">`;
     $('pThumbs').innerHTML = pics.length > 1 ? pics.map((x, i) => `<button class="pt${i ? '' : ' on'}" data-pic="${x}" aria-label="صورة ${i + 1}"><img src="thumb/${x}.jpg" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/${x}.jpg'}"></button>`).join('') : '';
     $('pCat').textContent = `${p.category} · رقم ${p.id}${p.cars.length ? ' · ' + p.cars.join('، ') : ''}`; $('pName').textContent = p.name;
     $('pPrice').textContent = fmt(p) || 'السعر عند الاستفسار';
@@ -264,7 +264,7 @@
     if (t.dataset.reorder) { window.__reorder(+t.dataset.reorder); return; }
     if (t.dataset.more) { state.limit += 40; render(); return; }
     if (t.dataset.open) { openProduct(t.dataset.open); return; }
-    if (t.dataset.pic) { $('pImg').innerHTML = `<img src="img/${t.dataset.pic}.jpg" alt="">`; document.querySelectorAll('.pt').forEach((x) => x.classList.toggle('on', x === t)); return; }
+    if (t.dataset.pic) { $('pImg').innerHTML = `<img src="clean/${t.dataset.pic}.jpg" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/${t.dataset.pic}.jpg'}">`; document.querySelectorAll('.pt').forEach((x) => x.classList.toggle('on', x === t)); return; }
     if (t.dataset.add) { add(t.dataset.add, 1); added(t.dataset.add, 1); t.textContent = '✓'; setTimeout(() => (t.textContent = '+'), 700); return; }
     if (t.dataset.inc) { add(t.dataset.inc, 1); return; }
     if (t.dataset.dec) { add(t.dataset.dec, -1); return; }
