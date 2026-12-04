@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--onyx:#0F0E0C;--onyx2:#1C1A16;--onyx3:#2A2722;--gold:#C9A45C;--gold2:#E6CF97;--goldd:#8E6D2E;--bg:#F7F4EE;--card:#FFFFFF;--ink:#17140F;--muted:#7A7164;--line:#E7E0D2;--soft:#F1ECE2;--green:#17784A;--navy:#0F0E0C;--warn-bg:#F6EEDC;--warn:#6E5323;--disp:"El Messiri","IBM Plex Sans Arabic",serif}
+:root{--onyx:#0F0E0C;--onyx2:#1C1A16;--onyx3:#2A2722;--gold:#C9A45C;--gold2:#E6CF97;--goldd:#8E6D2E;--bg:#F2F1EE;--card:#FFFFFF;--ink:#17140F;--muted:#7A7164;--line:#E3E0D9;--soft:#ECEAE5;--green:#17784A;--navy:#0F0E0C;--warn-bg:#F6EEDC;--warn:#6E5323;--disp:"El Messiri","IBM Plex Sans Arabic",serif}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",Cairo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button,input,select{font-family:inherit;font-size:inherit;color:inherit}
@@ -185,6 +185,29 @@ body.big{zoom:1.18}
 .row{border-top:1px solid var(--soft);padding-top:10px!important;margin-top:8px!important}
 .price{font-size:17px!important;font-weight:700;letter-spacing:.2px}
 .add{width:44px!important;height:44px!important;font-size:24px!important}
+.listhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 16px 0}
+.listhead .countline{margin:0}
+.sortw{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.sortw select{height:38px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 12px;font:inherit;font-size:13px;font-weight:600;color:var(--ink)}
+.bar{overflow:hidden}
+.bar .bl{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+.bar .bl b{font-weight:600;font-size:16px}
+.bar .bl small{font-size:11.5px;color:#B5AC9C;font-weight:500}
+.bar .bl small.ok{color:var(--gold2)}
+.bar .prog{position:absolute;right:26px;left:26px;bottom:7px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);display:block}
+.bar .prog i{position:absolute;right:0;top:0;bottom:0;width:0;border-radius:2px;background:linear-gradient(270deg,#E6CF97,#C9A45C);transition:width .4s ease;display:block}
+.row{flex-wrap:wrap;row-gap:8px}
+.cstep{display:flex;align-items:center;justify-content:space-between;gap:2px;background:var(--onyx);border-radius:999px;padding:3px;flex:1 1 100%}
+.cstep button{width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:var(--gold2);font-size:20px;font-weight:500}
+.cstep span{min-width:18px;text-align:center;color:#fff;font-weight:700;font-size:15px}
+.price{white-space:nowrap}
+.card.oos .thumb img{filter:grayscale(.7);opacity:.65}
+.rel{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+.rel h4{margin:0 0 10px;font-family:var(--disp);font-size:16px;font-weight:600}
+.rel .frow{padding:0 0 4px}
+.qb{min-height:62px!important;font-size:14px!important}
+.qb svg{padding:8px!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important;color:#000;font-family:Arial,Cairo,sans-serif;padding:10mm}
 #printArea h1{font-size:22pt;margin:0}#printArea table{width:100%;border-collapse:collapse;margin-top:8mm;font-size:12pt}
@@ -232,12 +255,12 @@ body.big{zoom:1.18}
   <div class="sec"><h3>شنو تحتاج؟</h3><nav class="tiles" id="chips" aria-label="التصنيفات"></nav></div>
   <div class="note" id="priceNote"></div>
   <section class="fresh" id="fresh" hidden><h3>وصل حديثاً</h3><div class="frow" id="freshRow"></div></section>
-  <div class="countline" id="count"></div>
+  <div class="listhead"><b class="countline" id="count"></b><label class="sortw"><span>ترتيب</span><select id="sort" aria-label="ترتيب القطع"><option value="new">الأحدث</option><option value="lo">السعر: الأقل أولاً</option><option value="hi">السعر: الأعلى أولاً</option></select></label></div>
   <section class="grid" id="grid"><div class="loading">جاري التحميل…</div></section>
   <a class="lost" id="lostBtn" target="_blank" rel="noopener">ما لكيت القطعة؟ اسألنا على الواتساب</a>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<button class="bar" id="bar"><span>عرض القائمة</span><span id="barCount">0 قطعة</span></button>
+<button class="bar" id="bar"><span class="bl"><b>عرض القائمة</b><small id="barMin"></small></span><span id="barCount">0 قطعة</span><i class="prog" aria-hidden="true"><i id="barProg"></i></i></button>
 <div class="sheet" id="productSheet" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج">
   <div class="panel">
     <div class="phead"><b>تفاصيل القطعة</b><button class="close" data-close aria-label="إغلاق">✕</button></div>
@@ -253,6 +276,7 @@ body.big{zoom:1.18}
         <div class="qty"><button id="pDec" aria-label="أقل">−</button><span id="pQty">1</span><button id="pInc" aria-label="أكثر">+</button></div>
         <button class="primary" id="pAdd">أضف للقائمة</button>
       </div>
+      <div class="rel" id="pRelW" hidden><h4>من نفس التصنيف</h4><div class="frow" id="pRel"></div></div>
     </div>
   </div>
 </div>
@@ -301,7 +325,7 @@ body.big{zoom:1.18}
   </div>
 </div>
 <div id="printArea"></div>
-<script src="config.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script src="config.js?v=15"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

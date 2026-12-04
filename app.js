@@ -60,7 +60,7 @@
 
   let products = [];
   let dups = {};
-  const state = { cat: 'الكل', car: 'الكل', q: '', sel: null, qty: 1, limit: 40 };
+  const state = { cat: 'الكل', car: 'الكل', q: '', sel: null, qty: 1, limit: 40, sort: 'new' };
   let cart = {};
   try { cart = JSON.parse(localStorage.getItem('albaron_cart') || '{}') || {}; } catch (e) { cart = {}; }
   const saveCart = () => { try { localStorage.setItem('albaron_cart', JSON.stringify(cart)); } catch (e) {} };
@@ -135,12 +135,12 @@
   };
 
   const card = (p) => `
-      <article class="card">
+      <article class="card${p.available ? '' : ' oos'}">
         <button class="thumb" data-open="${esc(p.id)}" aria-label="${esc(p.name)}">${thumb(p)}${p.available ? '' : '<span class="out">نفد</span>'}${p.offer ? '<span class="off">عرض</span>' : ''}</button>
         <div class="info">
           <div class="cat"><span>${esc(p.category)}</span><span class="pn">رقم ${esc(p.id)}</span></div>
           <div class="name">${esc(p.name)}</div>
-          <div class="row">${priceHtml(p)}<button class="add" data-add="${esc(p.id)}" aria-label="أضف ${esc(p.name)} للقائمة">+</button></div>
+          <div class="row">${priceHtml(p)}${cart[p.id] ? `<div class="cstep"><button data-dec="${esc(p.id)}" aria-label="أقل">−</button><span>${cart[p.id]}</span><button data-inc="${esc(p.id)}" aria-label="أكثر">+</button></div>` : `<button class="add" data-add="${esc(p.id)}" aria-label="أضف ${esc(p.name)} للقائمة">+</button>`}</div>
         </div>
       </article>`;
 
@@ -156,7 +156,9 @@
     const plain = state.cat === 'الكل' && state.car === 'الكل' && !state.q.trim();
     $('fresh').hidden = !plain;
     if (plain) $('freshRow').innerHTML = products.filter((p) => !p.review).slice(0, 12).map((p) => `<button class="fcard" data-open="${esc(p.id)}">${thumb(p)}<span>${esc(p.name)}</span><b>${fmt(p) || 'استفسر'}</b></button>`).join('');
-    const list = products.filter(matches);
+    const pv = (p) => Number(String(p.price || '').replace(/[^\d]/g, '')) || 0;
+    let list = products.filter(matches);
+    if (state.sort !== 'new') list = list.slice().sort((a, b) => { const x = pv(a), y = pv(b); if (!x || !y) return (!x) - (!y); return state.sort === 'lo' ? x - y : y - x; });
     const shown = list.slice(0, state.limit);
     $('count').textContent = plain ? 'كل القطع' : `${list.length} قطعة`;
     $('grid').innerHTML = list.length ? shown.map(card).join('') + (list.length > shown.length ? `<button class="more" data-more="1">عرض المزيد (${list.length - shown.length})</button>` : '')
@@ -173,7 +175,7 @@
   function renderCart() {
     const ids = Object.keys(cart); const count = ids.reduce((a, k) => a + cart[k], 0);
     $('badge').hidden = !count; $('badge').textContent = count;
-    $('bar').style.display = count ? 'flex' : 'none'; $('barCount').textContent = `${count} قطعة`;
+    $('bar').style.display = count ? 'flex' : 'none';
     $('cartList').innerHTML = ids.length ? ids.map((k) => {
       const p = products.find((x) => x.id === k); if (!p) return '';
       return `<div class="citem"><div class="ci">${thumb(p)}</div>
@@ -182,6 +184,10 @@
     }).join('') : '<div class="empty">القائمة فارغة. اختار القطع اللي تحتاجها.</div>';
     let total = 0, unknown = 0;
     ids.forEach((k) => { const p = products.find((x) => x.id === k); const n = p && Number(String(p.price || '').replace(/[^\d]/g, '')); if (n) total += n * cart[k]; else unknown++; });
+    $('barCount').textContent = total ? `${total.toLocaleString('en-US')} د.ع` : `${count} قطعة`;
+    $('barProg').style.width = Math.min(100, Math.round(total / 500)) + '%';
+    $('barMin').textContent = !count ? '' : (total >= 50000 ? `${count} قطعة · وصلت الحد الأدنى للجملة` : `${count} قطعة · باقي ${(50000 - total).toLocaleString('en-US')} للحد الأدنى`);
+    $('barMin').classList.toggle('ok', total >= 50000);
     $('total').textContent = count ? `المجموع التقريبي: ${total.toLocaleString('en-US')} د.ع${unknown ? ` + ${unknown} قطعة سعرها عند الاستفسار` : ''}` : '';
     $('code').textContent = count ? `رقم الطلب: ${code}` : '';
     const lines = ids.map((k, i) => { const p = products.find((x) => x.id === k); return p ? `${i + 1}- ${p.name} (رقم ${p.id}) × ${cart[k]}` : ''; }).filter(Boolean);
@@ -205,7 +211,7 @@
     });
   }
 
-  const add = (id, n) => { cart[id] = Math.max(0, (cart[id] || 0) + n); if (!cart[id]) delete cart[id]; saveCart(); renderCart(); };
+  const add = (id, n) => { cart[id] = Math.max(0, (cart[id] || 0) + n); if (!cart[id]) delete cart[id]; saveCart(); renderCart(); render(); };
 
   function openProduct(id, push = true) {
     const p = products.find((x) => x.id === id); if (!p) return;
@@ -218,6 +224,10 @@
     $('pNote').textContent = p.available ? C.priceNote : 'هذه القطعة نافدة حالياً. اسأل عنها على الواتساب.';
     $('pDesc').textContent = p.review ? 'اسم أو سعر هذه القطعة يحتاج تأكيد من الوكالة.' : '';
     $('pQty').textContent = 1;
+    const rel = products.filter((x) => x.id !== p.id && x.category === p.category && x.available && !x.review).slice(0, 10);
+    $('pRelW').hidden = !rel.length;
+    $('pRel').innerHTML = rel.map((x) => `<button class="fcard" data-open="${esc(x.id)}">${thumb(x)}<span>${esc(x.name)}</span><b>${fmt(x) || 'استفسر'}</b></button>`).join('');
+    const pnl = $('productSheet').querySelector('.panel'); if (pnl) pnl.scrollTop = 0;
     $('productSheet').classList.add('open');
     if (push && location.hash !== '#p-' + id) history.pushState(null, '', '#p-' + id);
   }
@@ -260,6 +270,7 @@
     if (t.dataset.dec) { add(t.dataset.dec, -1); return; }
   });
   $('q').addEventListener('input', (e) => { state.q = e.target.value; state.limit = 40; render(); });
+  $('sort').addEventListener('change', (e) => { state.sort = e.target.value; state.limit = 40; render(); });
   $('pInc').onclick = () => { state.qty++; $('pQty').textContent = state.qty; };
   $('pDec').onclick = () => { state.qty = Math.max(1, state.qty - 1); $('pQty').textContent = state.qty; };
   $('pAdd').onclick = () => { add(state.sel, state.qty); added(state.sel, state.qty); closeSheets(); };
