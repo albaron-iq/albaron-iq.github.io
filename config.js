@@ -4,6 +4,11 @@ window.ALBARON_CONFIG = {
   whatsapp: "9647710000852",
   // جدول تعديلات الموظفين (Google Sheets)
   sheetCsvUrl: "https://docs.google.com/spreadsheets/d/1K3RmhOw2mrDjjgQuzSx-slGHVxdFxt8kQ2Cnx4IdjXM/export?format=csv&gid=98829136",
+  // صفحات الطلب: كل زر يدز القائمة لرقم الصفحة ويطلع بقالبها
+  groups: [
+    { id: "u", name: "المتحدة كروب", whatsapp: "9647760076757", show: "0776 007 6757" },
+    { id: "s", name: "السنك كروب", whatsapp: "9647710000852", show: "0771 000 0852" }
+  ],
   dataVersion: 1,
   shopName: "وكالة البارون",
   tagline: "قطع غيار السيارات · جملة فقط",

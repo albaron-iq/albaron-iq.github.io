@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>طلب · وكالة البارون</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14181f;--muted:#5b6472;--line:#dfe3ea;--bg:#f3f4f7;--gold:#f2b705;--green:#1FA855;--panel:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#eef1f5;--muted:#a4adba;--line:#2e3440;--bg:#12151b;--panel:#1a1e26}}
+:root[data-theme=dark]{--ink:#eef1f5;--muted:#a4adba;--line:#2e3440;--bg:#12151b;--panel:#1a1e26}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,'Noto Sans Arabic',Tahoma,sans-serif}
+header{background:#0d0c0b;color:#fff;border-bottom:4px solid var(--gold);padding:16px}
+header h1{margin:0;font-size:20px}
+header p{margin:2px 0 0;color:#cfc8b8;font-size:13px}
+main{max-width:1200px;margin:0 auto;padding:16px;display:grid;gap:16px}
+@media(min-width:980px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h2{font-size:16px;margin:0 0 10px}
+.grp{display:flex;gap:8px;margin-bottom:12px}
+.grp button{flex:1;min-height:44px;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.grp button.on{border-color:var(--gold);background:var(--gold);color:#17140f}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.f label{display:grid;gap:2px;font-size:12px;color:var(--muted)}
+.f label.w{grid-column:1/-1}
+input{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--muted);text-align:right;padding:4px}
+td{padding:3px}
+td.n{width:28px;text-align:center;color:var(--muted);font-size:12px}
+td.q{width:64px}td.p{width:96px}td.x{width:34px}
+td input{padding:7px 6px}
+.del{border:0;background:transparent;color:#c0392b;font-size:18px;cursor:pointer;width:30px;height:34px}
+.tot{display:flex;justify-content:space-between;font-weight:700;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn{min-height:46px;border-radius:10px;border:0;font:inherit;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.g{background:var(--green);color:#fff}.btn.y{background:var(--gold);color:#17140f}.btn.k{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.w{grid-column:1/-1}
+.add{margin-top:8px}
+.prev canvas{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:#fff;margin-bottom:10px}
+.msg{font-size:13px;color:var(--muted);margin:8px 0 0;min-height:1em}
+</style>
+</head>
+<body>
+<header><h1>طلب من موقع البارون</h1><p id="sub">جاري التحميل…</p></header>
+<main>
+  <section class="card">
+    <div class="grp" id="grp"><button data-g="u">المتحدة كروب</button><button data-g="s">السنك كروب</button></div>
+    <div class="f">
+      <label>التاريخ<input id="fDate"></label>
+      <label>اسم المجهز<input id="fPrep"></label>
+      <label>حضرة السيد<input id="fName"></label>
+      <label>رقم الهاتف<input id="fPhone" inputmode="tel"></label>
+      <label class="w">عنوان الزبون<input id="fAddr"></label>
+    </div>
+    <table>
+      <thead><tr><th>ت</th><th>تفاصيل المادة</th><th>الكمية</th><th>سعر المفرد</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <button class="btn k add" id="addRow" type="button" style="width:100%">+ سطر جديد</button>
+    <div class="tot"><span>المجموع الكلي</span><span id="sum">0</span></div>
+    <div class="acts">
+      <button class="btn y" id="dl" type="button">تنزيل PDF</button>
+      <button class="btn g" id="sh" type="button">مشاركة PDF</button>
+      <button class="btn k" id="cp" type="button">نسخ النص</button>
+      <button class="btn k" id="rs" type="button">رجّع الطلب الأصلي</button>
+    </div>
+    <p class="msg" id="msg"></p>
+  </section>
+  <section class="card prev"><h2>شكل القائمة</h2><div id="pages"></div></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="config.js?v=12"></script>
+<script>
+(() => {
+  const C = window.ALBARON_CONFIG || {};
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const num = (v) => Number(String(v ?? '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g, '')) || 0;
+  const money = (n) => n ? n.toLocaleString('en-US') : '';
+  const GROUPS = { u: { name: 'المتحدة كروب', img: 'order/united.jpg' }, s: { name: 'السنك كروب', img: 'order/senk.jpg' } };
+
+  // ===== مواقع الحقول على القالب (صورة 1656×2342 بدقة 200) =====
+  const W = 1656, H = 2342, PER = 24;
+  const ROWS = [950, 996, 1042, 1087, 1135, 1181, 1227, 1273, 1319, 1365, 1410, 1458, 1504, 1550, 1596, 1642, 1687, 1733, 1781, 1827, 1873, 1919, 1965, 2015];
+  const COL = { name: [747, 1503], qty: [584, 741], price: [328, 578], total: [54, 322] };
+  const HEAD = { prep: [100, 466, 653], name: [881, 1357, 726], phone: [69, 555, 726], addr: [69, 1336, 785], date: [860, 1370, 662] };
+  const SUMBOX = [832, 1316, 2088];
+
+  // ===== قراءة الطلب من الرابط =====
+  const hp = new URLSearchParams(location.hash.slice(1));
+  const b64d = (s) => { try { s = s.replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(decodeURIComponent(escape(atob(s)))); } catch (e) { return {}; } };
+  const code = hp.get('c') || 'طلب';
+  const KEY = 'albaron_order_' + code;
+  const cust = b64d(hp.get('k') || '');
+  const raw = (hp.get('i') || '').split('_').filter(Boolean).map((x) => { const [n, q, p] = x.split('.'); return { n, q: Math.max(1, +q || 1), p: num(p) }; });
+  const dParts = (hp.get('d') || '').split('-');
+  const dateStr = dParts.length === 3 ? `${+dParts[2]} - ${+dParts[1]} - ${dParts[0]}` : (() => { const d = new Date(); return `${d.getDate()} - ${d.getMonth() + 1} - ${d.getFullYear()}`; })();
+
+  let st = null;
+  const fresh = (names) => ({
+    g: GROUPS[hp.get('g')] ? hp.get('g') : 'u', date: dateStr, prep: '', name: cust.n || '', phone: cust.p || '', addr: [cust.c, cust.a].filter(Boolean).join(' - '),
+    rows: raw.map((r) => ({ name: names[r.n] || ('قطعة رقم ' + r.n), q: r.q, p: r.p }))
+  });
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+  // ===== أسماء القطع من بيانات الموقع وجدول الموظفين =====
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+      else if (ch === '"') q = true; else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    const head = (rows.shift() || []).map((h) => h.trim());
+    return rows.map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || '').trim()])));
+  }
+  async function names() {
+    const want = new Set(raw.map((r) => r.n)); const out = {};
+    const v = C.dataVersion || 1;
+    const get = (u) => fetch(u + '?v=' + v).then((r) => { if (!r.ok) throw 0; return r.json(); });
+    const parts = await Promise.all(Array.from({ length: 20 }, (_, i) => get(`data/parts/part_${String(i + 1).padStart(2, '0')}.json`).catch(() => [])));
+    parts.flat().forEach((r) => { if (r && want.has(String(r.n))) out[String(r.n)] = r.name; });
+    const edits = await get('data/edits.json').catch(() => ({}));
+    Object.keys(edits || {}).forEach((n) => { if (want.has(n) && edits[n].name) out[n] = edits[n].name; });
+    if (C.sheetCsvUrl) {
+      try { parseCSV(await (await fetch(C.sheetCsvUrl + '&t=' + Date.now())).text()).forEach((r) => { const n = String(r['رقم'] || '').trim(); if (want.has(n) && r['الاسم']) out[n] = r['الاسم']; }); } catch (e) {}
+    }
+    return out;
+  }
+
+  // ===== الرسم على القالب =====
+  const imgs = {};
+  const loadImg = (src) => imgs[src] || (imgs[src] = new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }));
+  const FONT = (px) => `600 ${px}px Arial, "Noto Sans Arabic", Tahoma, sans-serif`;
+  function put(ctx, text, x0, x1, base, size) {
+    text = String(text ?? '').trim(); if (!text) return;
+    let s = size; ctx.font = FONT(s);
+    while (ctx.measureText(text).width > (x1 - x0) - 10 && s > 16) { s -= 1; ctx.font = FONT(s); }
+    ctx.save();
+    ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.shadowColor = 'rgba(205,205,205,0.95)'; ctx.shadowBlur = 5;
+    ctx.fillStyle = '#111'; ctx.fillText(text, (x0 + x1) / 2, base);
+    ctx.shadowBlur = 0; ctx.fillText(text, (x0 + x1) / 2, base);
+    ctx.restore();
+  }
+  async function drawPage(cv, page, pages) {
+    let img; try { img = await loadImg(GROUPS[st.g].img); } catch (e) { $('msg').textContent = 'صورة القالب مو موجودة بالموقع بعد (order/' + (st.g === 's' ? 'senk' : 'united') + '.jpg)'; throw e; }
+    cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+    ctx.drawImage(img, 0, 0, W, H);
+    put(ctx, st.date, HEAD.date[0], HEAD.date[1], HEAD.date[2] - 6, 32);
+    put(ctx, st.prep, HEAD.prep[0], HEAD.prep[1], HEAD.prep[2] - 7, 30);
+    put(ctx, st.name, HEAD.name[0], HEAD.name[1], HEAD.name[2] - 7, 30);
+    put(ctx, st.phone, HEAD.phone[0], HEAD.phone[1], HEAD.phone[2] - 7, 30);
+    put(ctx, st.addr, HEAD.addr[0], HEAD.addr[1], HEAD.addr[2] - 7, 30);
+    const rows = st.rows.slice(page * PER, page * PER + PER);
+    rows.forEach((r, i) => {
+      const y = ROWS[i] - 7, q = num(r.q), p = num(r.p);
+      put(ctx, r.name, COL.name[0], COL.name[1], y, 29);
+      put(ctx, q || '', COL.qty[0], COL.qty[1], y, 29);
+      put(ctx, money(p), COL.price[0], COL.price[1], y, 29);
+      put(ctx, money(p * q), COL.total[0], COL.total[1], y, 29);
+    });
+    if (page === pages - 1) put(ctx, money(total()), SUMBOX[0], SUMBOX[1], SUMBOX[2], 38);
+  }
+  const total = () => st.rows.reduce((a, r) => a + num(r.p) * num(r.q), 0);
+  const pageCount = () => Math.max(1, Math.ceil(st.rows.length / PER));
+  let drawT = null;
+  function redraw() {
+    clearTimeout(drawT);
+    drawT = setTimeout(async () => {
+      const n = pageCount(); const box = $('pages');
+      while (box.children.length > n) box.lastChild.remove();
+      while (box.children.length < n) box.appendChild(document.createElement('canvas'));
+      for (let i = 0; i < n; i++) await drawPage(box.children[i], i, n);
+    }, 120);
+  }
+
+  // ===== النموذج =====
+  const HF = { fDate: 'date', fPrep: 'prep', fName: 'name', fPhone: 'phone', fAddr: 'addr' };
+  function renderForm() {
+    Object.entries(HF).forEach(([id, k]) => { $(id).value = st[k] || ''; });
+    document.querySelectorAll('#grp button').forEach((b) => b.classList.toggle('on', b.dataset.g === st.g));
+    $('rows').innerHTML = st.rows.map((r, i) => `<tr><td class="n">${i + 1}</td>
+      <td><input data-i="${i}" data-k="name" value="${esc(r.name)}"></td>
+      <td class="q"><input data-i="${i}" data-k="q" inputmode="numeric" value="${esc(r.q)}"></td>
+      <td class="p"><input data-i="${i}" data-k="p" inputmode="numeric" value="${esc(r.p ? money(num(r.p)) : '')}"></td>
+      <td class="x"><button class="del" data-del="${i}" aria-label="حذف السطر ${i + 1}">✕</button></td></tr>`).join('');
+    refresh();
+  }
+  function refresh() { $('sum').textContent = money(total()) || '0'; $('sub').textContent = `${GROUPS[st.g].name} · ${code} · ${st.rows.length} مادة`; save(); redraw(); }
+  Object.entries(HF).forEach(([id, k]) => $(id).addEventListener('input', (e) => { st[k] = e.target.value; refresh(); }));
+  $('grp').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.g = b.dataset.g; renderForm(); });
+  $('rows').addEventListener('input', (e) => { const t = e.target; if (t.dataset.i == null) return; st.rows[+t.dataset.i][t.dataset.k] = t.value; refresh(); });
+  $('rows').addEventListener('click', (e) => { const b = e.target.closest('[data-del]'); if (!b) return; st.rows.splice(+b.dataset.del, 1); renderForm(); });
+  $('addRow').onclick = () => { st.rows.push({ name: '', q: 1, p: 0 }); renderForm(); const ins = $('rows').querySelectorAll('input[data-k=name]'); ins[ins.length - 1].focus(); };
+  $('rs').onclick = async () => { if (!confirm('ترجع الطلب مثل ما وصل وتنمسح تعديلاتك؟')) return; st = fresh(await names().catch(() => ({}))); renderForm(); };
+
+  const text = () => st.rows.filter((r) => String(r.name).trim()).map((r) => `${r.name} - ${num(r.q) || 1} - ${num(r.p) ? money(num(r.p)) : 'استفسار'}`).join('\n');
+  $('cp').onclick = async () => { try { await navigator.clipboard.writeText(text()); flash('انسخ النص ✓'); } catch (e) { flash('ما كدرت أنسخ، انسخه يدوياً'); } };
+  const flash = (m) => { $('msg').textContent = m; setTimeout(() => { if ($('msg').textContent === m) $('msg').textContent = ''; }, 2500); };
+
+  async function makePdf() {
+    clearTimeout(drawT);
+    const n = pageCount(); const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
+    for (let i = 0; i < n; i++) {
+      const cv = document.createElement('canvas'); await drawPage(cv, i, n);
+      if (i) pdf.addPage();
+      pdf.addImage(cv.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 595.28, 841.89);
+    }
+    redraw();
+    return pdf;
+  }
+  const fname = () => `قائمة ${GROUPS[st.g].name} ${(st.name || code).replace(/[\\/:*?"<>|]/g, '')}.pdf`;
+  $('dl').onclick = async () => { flash('جاري التجهيز…'); try { (await makePdf()).save(fname()); flash('تم ✓'); } catch (e) { flash('صار خطأ بالتجهيز، حدّث الصفحة وجرّب'); } };
+  $('sh').onclick = async () => {
+    flash('جاري التجهيز…');
+    try {
+      const blob = (await makePdf()).output('blob'); const file = new File([blob], fname(), { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: fname() }); flash(''); }
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname(); a.click(); flash('هذا الجهاز ما يدعم المشاركة، نزّلته بدالها'); }
+    } catch (e) { if (e && e.name !== 'AbortError') flash('صار خطأ، جرّب تنزيل PDF'); else flash(''); }
+  };
+
+  (async () => {
+    try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { st = null; }
+    if (!st) st = fresh(await names().catch(() => ({})));
+    try { await document.fonts.load(FONT(30), 'عربي 123'); } catch (e) {}
+    renderForm();
+  })();
+})();
+</script>
+</body>
+</html>

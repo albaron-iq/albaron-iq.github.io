@@ -3,6 +3,7 @@
   const R = 'تحتاج مراجعة';
   const PARTS = 20;
   const BASE = 'https://albaron-iq.github.io';
+  const GROUPS = (C.groups && C.groups.length ? C.groups : [{ id: 'u', name: 'المتحدة كروب', whatsapp: '9647760076757', show: '0776 007 6757' }, { id: 's', name: 'السنك كروب', whatsapp: '9647710000852', show: '0771 000 0852' }]);
   const $ = (id) => document.getElementById(id);
   const GEAR = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0E1A2B" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -190,8 +191,18 @@
     $('deliv').textContent = count ? `أجرة التوصيل${cust.city ? ' إلى ' + cust.city : ''}: من 5,000 إلى 10,000 د.ع حسب المحافظة` : '';
     const msg = `السلام عليكم، طلب من موقع البارون\nرقم الطلب: ${code}\n${info ? info + '\n' : ''}\n${lines.join('\n')}\n\nعدد القطع: ${count}${total ? `\nالمجموع التقريبي: ${total.toLocaleString('en-US')} د.ع` : ''}`;
     lastOrder = { code, cust, total, unknown, count, items: ids.map((k) => [k, cart[k]]) };
-    $('sendWa').href = `https://wa.me/${(C.whatsapp || '9647710000852').replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`;
-    $('sendWa').style.opacity = count ? 1 : 0.5; $('sendWa').style.pointerEvents = count ? 'auto' : 'none';
+    // رسالة الطلب: اسم وعدد وسعر بس، وبآخرها رابط الطلب على قالب الصفحة
+    const plain = ids.map((k) => { const p = products.find((x) => x.id === k); if (!p) return ''; const n = Number(String(p.price || '').replace(/[^\d]/g, '')); return `${p.name} - ${cart[k]} - ${n ? n.toLocaleString('en-US') : 'استفسار'}`; }).filter(Boolean).join('\n');
+    const d = new Date(); const ds = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    const ck = { n: cust.name, p: cust.phone, c: cust.city, a: cust.addr }; Object.keys(ck).forEach((x) => { if (!ck[x]) delete ck[x]; });
+    let k64 = ''; try { k64 = Object.keys(ck).length ? btoa(unescape(encodeURIComponent(JSON.stringify(ck)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : ''; } catch (e) {}
+    const itemsQ = ids.map((k) => { const p = products.find((x) => x.id === k); const n = p ? Number(String(p.price || '').replace(/[^\d]/g, '')) : 0; return `${k}.${cart[k]}.${n || ''}`; }).join('_');
+    GROUPS.forEach((g) => {
+      const link = `${BASE}/o.html#g=${g.id}&c=${code}&d=${ds}&i=${itemsQ}${k64 ? '&k=' + k64 : ''}`;
+      const a = $('send_' + g.id); if (!a) return;
+      a.href = `https://wa.me/${g.whatsapp}?text=${encodeURIComponent(plain + '\n\n' + link)}`;
+      a.style.opacity = count ? 1 : 0.5; a.style.pointerEvents = count ? 'auto' : 'none';
+    });
   }
 
   const add = (id, n) => { cart[id] = Math.max(0, (cart[id] || 0) + n); if (!cart[id]) delete cart[id]; saveCart(); renderCart(); };
@@ -255,7 +266,8 @@
   $('shareBtn').onclick = share;
   const openCart = () => { renderCart(); renderHistory(); $('cartSheet').classList.add('open'); };
   $('cartBtn').onclick = openCart; $('bar').onclick = openCart;
-  $('sendWa').addEventListener('click', () => { setTimeout(() => { $('sentOv').classList.add('open'); ui('sent'); }, 400); saveHistory(); setTimeout(() => { code = orderCode(); renderCart(); }, 1500); });
+  let lastSend = '';
+  GROUPS.forEach((g) => $('send_' + g.id).addEventListener('click', () => { lastSend = $('send_' + g.id).href; setTimeout(() => { $('sentOv').classList.add('open'); ui('sent'); }, 400); saveHistory(); setTimeout(() => { code = orderCode(); renderCart(); }, 1500); }));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheets(); });
 
   $('shopName').textContent = C.shopName || 'وكالة البارون';
@@ -354,7 +366,7 @@
   $('guideOv').addEventListener('click', (e) => { if (e.target === $('guideOv')) closeGuide(); });
   try { if (!localStorage.getItem('albaron_seen')) setTimeout(openGuide, 900); } catch (e) {}
   $('sentOk').onclick = () => $('sentOv').classList.remove('open');
-  $('sentAgain').onclick = () => { window.open($('sendWa').href, '_blank'); };
+  $('sentAgain').onclick = () => { if (lastSend) window.open(lastSend, '_blank'); };
   // تكبير الكتابة
   const setBig = (on) => { document.body.classList.toggle('big', on); try { localStorage.setItem('albaron_big', on ? '1' : ''); } catch (e) {} };
   try { if (localStorage.getItem('albaron_big')) document.body.classList.add('big'); } catch (e) {}
