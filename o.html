@@ -81,7 +81,7 @@ td input{padding:7px 6px}
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (v) => Number(String(v ?? '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g, '')) || 0;
   const money = (n) => n ? n.toLocaleString('en-US') : '';
-  const GROUPS = { u: { name: 'المتحدة كروب', img: 'order/united.jpg' }, s: { name: 'السنك كروب', img: 'order/senk.jpg' } };
+  const GROUPS = { u: { name: 'المتحدة كروب', img: 'order-united.jpg' }, s: { name: 'السنك كروب', img: 'order-senk.jpg' } };
 
   // ===== مواقع الحقول على القالب (صورة 1656×2342 بدقة 200) =====
   const W = 1656, H = 2342, PER = 24;
@@ -151,7 +151,7 @@ td input{padding:7px 6px}
     ctx.restore();
   }
   async function drawPage(cv, page, pages) {
-    let img; try { img = await loadImg(GROUPS[st.g].img); } catch (e) { $('msg').textContent = 'صورة القالب مو موجودة بالموقع بعد (order/' + (st.g === 's' ? 'senk' : 'united') + '.jpg)'; throw e; }
+    let img; try { img = await loadImg(GROUPS[st.g].img); } catch (e) { $('msg').textContent = 'صورة القالب مو موجودة بالموقع بعد (order-' + (st.g === 's' ? 'senk' : 'united') + '.jpg)'; throw e; }
     cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
     ctx.drawImage(img, 0, 0, W, H);
     put(ctx, st.date, HEAD.date[0], HEAD.date[1], HEAD.date[2] - 6, 32);
