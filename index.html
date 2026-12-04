@@ -168,6 +168,23 @@ header{background:linear-gradient(180deg,#14120F 0%,#0B0A08 100%);color:#fff;pad
 .ovp>p{color:#4A4339!important}
 body.big{zoom:1.18}
 @media(min-width:900px){.quick{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hero{margin:16px 16px 0;border-radius:22px;background:radial-gradient(120% 90% at 50% 0%,#2B2315 0%,#14110C 55%,#0B0A08 100%);padding:26px 18px 22px;text-align:center;color:#EDE4D0;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(201,164,92,.35),0 12px 30px rgba(15,14,12,.12)}
+.hero::before{content:"";position:absolute;inset:9px;border:1px solid rgba(201,164,92,.16);border-radius:16px;pointer-events:none}
+.hlogo{width:min(270px,72%);height:auto;display:block;margin:0 auto}
+.hsub{margin:12px 0 0;font-family:var(--disp);color:var(--gold2);font-size:16px;font-weight:500}
+.hgroups{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.hgroups span{display:inline-flex;align-items:center;gap:8px;padding:7px 16px 7px 12px;border-radius:999px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(201,164,92,.42);font-weight:600;font-size:14px;color:#F4EFE4}
+.hgroups img{height:17px;width:auto}
+.hfacts{list-style:none;padding:0;margin:16px 0 0;display:flex;justify-content:center;flex-wrap:wrap;gap:6px 0;font-size:12.5px;color:#B5AC9C}
+.hfacts li+li::before{content:"";display:inline-block;width:5px;height:5px;background:var(--gold);transform:rotate(45deg);margin:0 10px 2px;vertical-align:middle}
+@media(min-width:900px){.hero{padding:34px 18px 28px}.hlogo{width:300px}}
+.cat{display:flex;justify-content:space-between;gap:6px;font-size:11px!important;color:var(--muted);font-weight:500;letter-spacing:.2px}
+.cat .pn{color:#A79E8F;font-variant-numeric:tabular-nums}
+.info{padding:12px 13px 13px!important;gap:5px!important}
+.name{font-size:14.5px!important;font-weight:600;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3em}
+.row{border-top:1px solid var(--soft);padding-top:10px!important;margin-top:8px!important}
+.price{font-size:17px!important;font-weight:700;letter-spacing:.2px}
+.add{width:44px!important;height:44px!important;font-size:24px!important}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important;color:#000;font-family:Arial,Cairo,sans-serif;padding:10mm}
 #printArea h1{font-size:22pt;margin:0}#printArea table{width:100%;border-collapse:collapse;margin-top:8mm;font-size:12pt}
@@ -197,6 +214,12 @@ body.big{zoom:1.18}
   </div>
 </header>
 <main class="wrap">
+  <section class="hero" aria-label="وكالة البارون">
+    <img class="hlogo" src="brand-baron.png" alt="وكالة البارون">
+    <p class="hsub">مجموعة الأخوين المتحدة · مروان وعلي</p>
+    <div class="hgroups"><span><img src="brand-s.png" alt="">المتحدة كروب</span><span><img src="brand-s.png" alt="">السنك كروب</span></div>
+    <ul class="hfacts"><li>جملة فقط</li><li>توصيل لكل المحافظات</li><li>يومياً ٦ص – ٥م</li></ul>
+  </section>
   <div class="install" id="install"><span id="installText">ثبّت تطبيق البارون على موبايلك</span><button id="installBtn">تثبيت</button></div>
   <div class="guidebar"><button type="button" class="gb" id="guideBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>شلون أطلب؟ اضغط واسمع</button><button type="button" class="gb sz" id="sizeBtn" aria-label="كبّر الكتابة">أ+</button></div>
   <section class="quick" aria-label="طرق سريعة للطلب">
@@ -278,7 +301,7 @@ body.big{zoom:1.18}
   </div>
 </div>
 <div id="printArea"></div>
-<script src="config.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="config.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

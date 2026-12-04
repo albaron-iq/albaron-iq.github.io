@@ -138,7 +138,7 @@
       <article class="card">
         <button class="thumb" data-open="${esc(p.id)}" aria-label="${esc(p.name)}">${thumb(p)}${p.available ? '' : '<span class="out">نفد</span>'}${p.offer ? '<span class="off">عرض</span>' : ''}</button>
         <div class="info">
-          <div class="cat">${esc(p.category)} · رقم ${esc(p.id)}</div>
+          <div class="cat"><span>${esc(p.category)}</span><span class="pn">رقم ${esc(p.id)}</span></div>
           <div class="name">${esc(p.name)}</div>
           <div class="row">${priceHtml(p)}<button class="add" data-add="${esc(p.id)}" aria-label="أضف ${esc(p.name)} للقائمة">+</button></div>
         </div>
@@ -148,7 +148,7 @@
     const counts = {}; let rev = 0, off = 0;
     products.forEach((p) => { counts[p.category] = (counts[p.category] || 0) + 1; if (p.review) rev++; if (p.offer) off++; });
     const cats = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
-    const all = [['الكل', products.length], ...(off ? [['عروض', off]] : []), ...cats.map((c) => [c, counts[c]]), ...(rev ? [[R, rev]] : [])];
+    const all = [['الكل', products.length], ...(off ? [['عروض', off]] : []), ...cats.map((c) => [c, counts[c]])];
     $('chips').innerHTML = all.map(([c, n]) => `<button class="tile${c === state.cat ? ' on' : ''}${c === 'عروض' ? ' hot' : ''}" data-cat="${esc(c)}">${svg(IC[c] || IC['أخرى'])}${esc(c)}<small>${n}</small></button>`).join('');
     const carCount = {}; products.forEach((p) => p.cars.forEach((c) => { carCount[c] = (carCount[c] || 0) + 1; }));
     const cars = MAKES.map(([m]) => m).filter((m) => carCount[m]);
