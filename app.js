@@ -5,7 +5,7 @@
   const BASE = 'https://albaron-iq.github.io';
   const GROUPS = (C.groups && C.groups.length ? C.groups : [{ id: 'u', name: 'المتحدة كروب', whatsapp: '9647760076757', show: '0776 007 6757' }, { id: 's', name: 'السنك كروب', whatsapp: '9647710000852', show: '0771 000 0852' }]);
   const $ = (id) => document.getElementById(id);
-  const GEAR = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0E1A2B" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>';
+  const GEAR = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#8E6D2E" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = (s) => String(s || '').toLowerCase()
     .replace(/[ً-ْـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
