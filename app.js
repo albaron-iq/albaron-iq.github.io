@@ -134,6 +134,7 @@
       return;
     }
     for (const k of Object.keys(cart)) if (!products.find((p) => p.id === k)) delete cart[k];
+    try { const sc = localStorage.getItem('albaron_car'); if (sc && products.some((p) => p.cars.includes(sc))) state.car = sc; } catch (e) {}
     render(); renderCart(); route();
   }
 
@@ -203,7 +204,8 @@
     products.forEach((p) => { counts[p.category] = (counts[p.category] || 0) + 1; if (p.review) rev++; if (p.offer) off++; });
     const cats = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
     const all = [['الكل', products.length], ...(off ? [['عروض', off]] : []), ...cats.map((c) => [c, counts[c]])];
-    $('chips').innerHTML = all.map(([c, n]) => `<button class="tile${c === state.cat ? ' on' : ''}${c === 'عروض' ? ' hot' : ''}" data-cat="${esc(c)}">${svg(IC[c] || IC['أخرى'])}${esc(c)}<small>${n}</small></button>`).join('');
+    const repOf = (c) => products.find((p) => p.category === c && p.available && !p.review) || products.find((p) => p.category === c);
+    $('chips').innerHTML = all.map(([c]) => { const r = (c === 'الكل' || c === 'عروض') ? null : repOf(c); return `<button class="ctile${c === state.cat ? ' on' : ''}" data-cat="${esc(c)}"><span class="cimg${r ? '' : ' ic'}">${r ? thumb(r) : svg(IC[c] || IC['أخرى'])}</span><b>${esc(c === 'الكل' ? 'كل الأقسام' : c)}</b></button>`; }).join('');
     const carCount = {}; products.forEach((p) => p.cars.forEach((c) => { carCount[c] = (carCount[c] || 0) + 1; }));
     const cars = MAKES.map(([m]) => m).filter((m) => carCount[m]);
     $('cars').innerHTML = [['الكل', 'كل السيارات', products.length], ...cars.map((m) => [m, m, carCount[m]])].map(([v, l, n]) => `<button class="tile${v === state.car ? ' on' : ''}" data-car="${esc(v)}">${svg(v === 'الكل' ? IC['الكل'] : CAR)}${esc(l)}<small>${n}</small></button>`).join('');
@@ -331,7 +333,7 @@
     if (t.classList.contains('sheet') && e.target === t) { closeSheets(); return; }
     if (t.dataset.close != null) { closeSheets(); return; }
     if (t.dataset.cat) { state.cat = t.dataset.cat; state.limit = 40; render(); $('count').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-    if (t.dataset.car) { state.car = t.dataset.car; state.limit = 40; render(); return; }
+    if (t.dataset.car) { state.car = t.dataset.car; state.limit = 40; try { localStorage.setItem('albaron_car', state.car); } catch (e) {} render(); return; }
     if (t.dataset.reorder) { window.__reorder(+t.dataset.reorder); return; }
     if (t.dataset.more) { state.limit += 40; render(); return; }
     if (t.dataset.open) { openProduct(t.dataset.open); return; }
@@ -451,7 +453,8 @@
   $('guidePlay').onclick = playGuide;
   $('guideOk').onclick = closeGuide;
   $('guideOv').addEventListener('click', (e) => { if (e.target === $('guideOv')) closeGuide(); });
-  try { if (!localStorage.getItem('albaron_seen')) setTimeout(openGuide, 900); } catch (e) {}
+  try { if (!localStorage.getItem('albaron_seen')) { $('guideBtn').classList.add('pulse'); localStorage.setItem('albaron_seen', '1'); } } catch (e) {}
+  $('pImg').addEventListener('click', (e) => { const im = e.target.closest('img'); if (!im) return; const z = document.createElement('div'); z.className = 'zoomv'; z.innerHTML = `<img src="${im.src}" alt=""><button aria-label="إغلاق">✕</button>`; z.onclick = () => z.remove(); document.body.appendChild(z); });
   $('sentOk').onclick = () => $('sentOv').classList.remove('open');
   $('sentAgain').onclick = () => { if (lastSend) window.open(lastSend, '_blank'); };
   // تكبير الكتابة
