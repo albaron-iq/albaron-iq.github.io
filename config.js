@@ -9,6 +9,9 @@ window.ALBARON_CONFIG = {
     { id: "u", name: "المتحدة كروب", whatsapp: "9647760076757", show: "0776 007 6757" },
     { id: "s", name: "السنك كروب", whatsapp: "9647710000852", show: "0771 000 0852" }
   ],
+  // تقرير البحث بدون نتيجة: رابط formResponse لنموذج Google ورقم الحقل entry.xxxx
+  searchLogUrl: "",
+  searchLogEntry: "",
   dataVersion: 1,
   shopName: "وكالة البارون",
   tagline: "قطع غيار السيارات · جملة فقط",

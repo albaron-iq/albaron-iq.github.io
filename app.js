@@ -68,7 +68,11 @@
 
   let products = [];
   let dups = {};
-  const state = { cat: 'الكل', car: 'الكل', q: '', sel: null, qty: 1, limit: 40, sort: 'new' };
+  const state = { cat: 'الكل', car: 'الكل', brand: 'الكل', q: '', sel: null, qty: 1, limit: 40, sort: 'new' };
+  let extras = []; try { extras = JSON.parse(localStorage.getItem('albaron_extra') || '[]'); } catch (e) { extras = []; }
+  const saveExtras = () => { try { localStorage.setItem('albaron_extra', JSON.stringify(extras)); } catch (e) {} };
+  const BRANDS = [['NGK', ['ngk']], ['Champion', ['champion', 'شامبيون']], ['DIMA', ['dima', 'ديما']], ['Mobis', ['mobis', 'موبيس']], ['ACDelco', ['acdelco', 'ديلكو']], ['Niles', ['niles', 'نلز']], ['Hi-Q', ['hi q', 'hiq', 'هايكيو']], ['Denso', ['denso', 'دنسو']], ['Bosch', ['bosch', 'بوش']], ['Valeo', ['valeo', 'فاليو']], ['Osram', ['osram', 'اوسرام']], ['Philips', ['philips', 'فيليبس']], ['Mann', ['mann']], ['Varta', ['varta', 'فارتا']], ['Baron', ['baron']], ['Mando', ['mando', 'ماندو']], ['KYB', ['kyb']], ['Gates', ['gates']], ['Sankei', ['sankei', 'سانكي']], ['Koyo', ['koyo', 'كويو']], ['NTN', ['ntn']], ['Lochan', ['lochan']], ['Tungsram', ['tungsram']], ['Hyundai/Kia أصلي', ['hyundai kia', 'اصلي hyundai']]];
+  const brandsOf = (name) => { const t = ' ' + norm(name) + ' '; return BRANDS.filter(([, ks]) => ks.some((k) => t.includes(' ' + norm(k) + ' ') || t.includes(' ' + norm(k)))).map(([b]) => b); };
   let cart = {};
   try { cart = JSON.parse(localStorage.getItem('albaron_cart') || '{}') || {}; } catch (e) { cart = {}; }
   const saveCart = () => { try { localStorage.setItem('albaron_cart', JSON.stringify(cart)); } catch (e) {} };
@@ -134,6 +138,7 @@
       return;
     }
     for (const k of Object.keys(cart)) if (!products.find((p) => p.id === k)) delete cart[k];
+    products.forEach((p) => { p.brands = brandsOf(p.name); });
     try { const sc = localStorage.getItem('albaron_car'); if (sc && products.some((p) => p.cars.includes(sc))) state.car = sc; } catch (e) {}
     render(); renderCart(); route();
   }
@@ -141,6 +146,7 @@
   const matches = (p) => {
     if (state.cat === R ? !p.review : (state.cat === 'عروض' ? !p.offer : (state.cat !== 'الكل' && p.category !== state.cat))) return false;
     if (state.car !== 'الكل' && !p.cars.includes(state.car)) return false;
+    if (state.brand !== 'الكل' && !(p.brands || []).includes(state.brand)) return false;
     return true;
   };
 
@@ -176,22 +182,23 @@
     }
     return m;
   };
+  const MK = new Set(MAKES.flatMap(([, ks]) => ks.flatMap((k) => k.split(' '))).map(stripAl));
   const rankQuery = (q) => {
     if (vocFor !== products) buildVoc();
     const toks = [...new Set(norm(q).split(' ').filter((t) => t && !STOP.has(t)).map(stripAl))];
     if (!toks.length) return null;
     const maps = toks.map(tokScores); const res = new Map();
     products.forEach((p) => {
-      let hit = 0, sc = 0;
-      toks.forEach((t, i) => { let b = 0; for (const w of p.words) { const v = maps[i].get(w); if (v > b) b = v; } if (!b && /\d/.test(t) && p.key.includes(t)) b = 3; if (b) { hit++; sc += b; } });
-      if (hit) res.set(p.id, { hit, sc });
+      let hit = 0, sc = 0, core = 0;
+      toks.forEach((t, i) => { let b = 0; for (const w of p.words) { const v = maps[i].get(w); if (v > b) b = v; } if (!b && /\d/.test(t) && p.key.includes(t)) b = 3; if (b) { const wt = MK.has(t) ? 0.6 : 1; hit++; sc += b * wt; if (wt === 1) core++; } });
+      if (hit) res.set(p.id, { hit, sc, core });
     });
-    return { res, need: toks.length <= 2 ? toks.length : Math.ceil(toks.length * 0.6) };
+    return { res, need: toks.length <= 2 ? toks.length : Math.ceil(toks.length * 0.6), core: toks.filter((t) => !MK.has(t)).length };
   };
 
   const card = (p) => `
       <article class="card${p.available ? '' : ' oos'}">
-        <button class="thumb" data-open="${esc(p.id)}" aria-label="${esc(p.name)}">${thumb(p)}${p.available ? '' : '<span class="out">نفد</span>'}${p.offer ? '<span class="off">عرض</span>' : ''}</button>
+        <button class="thumb" data-open="${esc(p.id)}" aria-label="${esc(p.name)}">${thumb(p)}${p.available ? '' : '<span class="out">نفد</span>'}${p.offer ? '<span class="off">عرض</span>' : ''}${state.car !== 'الكل' && p.cars.includes(state.car) ? `<span class="fit">✓ يركب على ${esc(state.car)}</span>` : ''}</button>
         <div class="info">
           <div class="cat"><span>${esc(p.category)}</span><span class="pn">رقم ${esc(p.id)}</span></div>
           <div class="name">${esc(p.name)}</div>
@@ -209,7 +216,14 @@
     const carCount = {}; products.forEach((p) => p.cars.forEach((c) => { carCount[c] = (carCount[c] || 0) + 1; }));
     const cars = MAKES.map(([m]) => m).filter((m) => carCount[m]);
     $('cars').innerHTML = [['الكل', 'كل السيارات', products.length], ...cars.map((m) => [m, m, carCount[m]])].map(([v, l, n]) => `<button class="tile${v === state.car ? ' on' : ''}" data-car="${esc(v)}">${svg(v === 'الكل' ? IC['الكل'] : CAR)}${esc(l)}<small>${n}</small></button>`).join('');
-    const plain = state.cat === 'الكل' && state.car === 'الكل' && !state.q.trim();
+    const bc = {}; products.forEach((p) => (p.brands || []).forEach((b) => { bc[b] = (bc[b] || 0) + 1; }));
+    const brs = BRANDS.map(([b]) => b).filter((b) => (bc[b] || 0) >= 3);
+    $('brandsSec').hidden = brs.length < 2;
+    $('brands').innerHTML = ['الكل', ...brs].map((b) => `<button class="tile${b === state.brand ? ' on' : ''}" data-brand="${esc(b)}">${esc(b === 'الكل' ? 'كل الماركات' : b)}</button>`).join('');
+    const plain = state.cat === 'الكل' && state.car === 'الكل' && state.brand === 'الكل' && !state.q.trim();
+    const offs = products.filter((p) => p.offer && p.available);
+    $('offersSec').hidden = !(plain && offs.length);
+    if (plain && offs.length) $('offersRow').innerHTML = offs.slice(0, 16).map((p) => `<button class="fcard" data-open="${esc(p.id)}">${thumb(p)}<span>${esc(p.name)}</span><b>${fmt(p) || 'استفسر'}</b></button>`).join('');
     $('fresh').hidden = !plain;
     if (plain) $('freshRow').innerHTML = products.filter((p) => !p.review).slice(0, 12).map((p) => `<button class="fcard" data-open="${esc(p.id)}">${thumb(p)}<span>${esc(p.name)}</span><b>${fmt(p) || 'استفسر'}</b></button>`).join('');
     const pv = (p) => Number(String(p.price || '').replace(/[^\d]/g, '')) || 0;
@@ -223,7 +237,8 @@
     }
     if (state.sort !== 'new') list = list.slice().sort((a, b) => { const x = pv(a), y = pv(b); if (!x || !y) return (!x) - (!y); return state.sort === 'lo' ? x - y : y - x; });
     const shown = list.slice(0, state.limit);
-    $('count').textContent = plain ? 'كل القطع' : (near ? `ما لگينا تطابق كامل، هذني أقرب ${list.length} قطعة` : `${list.length} قطعة`);
+    $('count').textContent = plain ? 'كل القطع' : (near ? `ما لگينا تطابق كامل، هذني أقرب ${arN(list.length)} قطعة` : `${arN(list.length)} قطعة`);
+    if (rq && (near || !list.length)) logMiss(state.q);
     showSugg(list);
     $('grid').innerHTML = list.length ? shown.map(card).join('') + (list.length > shown.length ? `<button class="more" data-more="1">عرض المزيد (${list.length - shown.length})</button>` : '')
       : '<div class="empty">ما لكينا قطعة بهذا الاسم. دز اسمها على الواتساب ونتأكدلك.</div>';
@@ -247,19 +262,20 @@
 
   function renderCart() {
     const ids = Object.keys(cart); const count = ids.reduce((a, k) => a + cart[k], 0);
-    $('badge').hidden = !count; $('badge').textContent = count;
+    $('badge').hidden = !count; $('badge').textContent = arN(count);
     $('bar').style.display = count ? 'flex' : 'none';
     $('cartList').innerHTML = ids.length ? ids.map((k) => {
       const p = products.find((x) => x.id === k); if (!p) return '';
       return `<div class="citem"><div class="ci">${thumb(p)}</div>
         <div class="cn"><b>${esc(p.name)}</b><small>رقم ${esc(p.id)} · ${fmt(p) ? fmt(p) + ' للقطعة' : 'السعر عند الاستفسار'}</small></div>
         <div class="mini"><button data-dec="${esc(k)}" aria-label="أقل">−</button><span>${cart[k]}</span><button data-inc="${esc(k)}" aria-label="أكثر">+</button></div></div>`;
-    }).join('') : '<div class="empty">القائمة فارغة. اختار القطع اللي تحتاجها.</div>';
+    }).join('') + (extras.length ? '<div class="xhead">من قائمتك وما لگيناها بالموقع (تنرسل كنص وية الطلب):</div>' + extras.map((x, i) => `<div class="xitem"><span>${esc(x)}</span><button data-xdel="${i}" aria-label="حذف">✕</button></div>`).join('') : '')
+      : (extras.length ? '<div class="xhead">من قائمتك وما لگيناها بالموقع (تنرسل كنص وية الطلب):</div>' + extras.map((x, i) => `<div class="xitem"><span>${esc(x)}</span><button data-xdel="${i}" aria-label="حذف">✕</button></div>`).join('') : '<div class="empty">القائمة فارغة. اختار القطع اللي تحتاجها.</div>' + (getHist().length ? '<button class="bigbtn y reo" data-reorder="0">أعد نفس طلبي السابق</button>' : ''));
     let total = 0, unknown = 0;
     ids.forEach((k) => { const p = products.find((x) => x.id === k); const n = p && Number(String(p.price || '').replace(/[^\d]/g, '')); if (n) total += n * cart[k]; else unknown++; });
-    $('barCount').textContent = total ? `${arN(total)} د.ع` : `${count} قطعة`;
+    $('barCount').textContent = total ? `${arN(total)} د.ع` : `${arN(count)} قطعة`;
     $('barProg').style.width = Math.min(100, Math.round(total / 500)) + '%';
-    $('barMin').textContent = !count ? '' : (total >= 50000 ? `${count} قطعة · وصلت الحد الأدنى للجملة` : `${count} قطعة · باقي ${arN(50000 - total)} للحد الأدنى`);
+    $('barMin').textContent = !count ? '' : (total >= 50000 ? `${arN(count)} قطعة · وصلت الحد الأدنى للجملة` : `${arN(count)} قطعة · باقي ${arN(50000 - total)} للحد الأدنى`);
     $('barMin').classList.toggle('ok', total >= 50000);
     $('total').textContent = count ? `المجموع التقريبي: ${arN(total)} د.ع${unknown ? ` + ${unknown} قطعة سعرها عند الاستفسار` : ''}` : '';
     $('code').textContent = count ? `رقم الطلب: ${code}` : '';
@@ -279,8 +295,9 @@
     GROUPS.forEach((g) => {
       const link = `${BASE}/o.html#g=${g.id}&c=${code}&d=${ds}&i=${itemsQ}${k64 ? '&k=' + k64 : ''}`;
       const a = $('send_' + g.id); if (!a) return;
-      a.href = `https://wa.me/${g.whatsapp}?text=${encodeURIComponent(plain + '\n\n' + link)}`;
-      a.style.opacity = count ? 1 : 0.5; a.style.pointerEvents = count ? 'auto' : 'none';
+      const xt = extras.length ? '\n\nقطع غير موجودة بالموقع:\n' + extras.map((x) => '- ' + x).join('\n') : '';
+      a.href = `https://wa.me/${g.whatsapp}?text=${encodeURIComponent(plain + xt + (count ? '\n\n' + link : ''))}`;
+      const on = count || extras.length; a.style.opacity = on ? 1 : 0.5; a.style.pointerEvents = on ? 'auto' : 'none';
     });
   }
 
@@ -293,6 +310,9 @@
     $('pImg').innerHTML = `<img src="clean/${p.pid}.jpg" alt="${esc(p.name)}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/${p.pid}.jpg'}else{this.style.display='none'}">`;
     $('pThumbs').innerHTML = pics.length > 1 ? pics.map((x, i) => `<button class="pt${i ? '' : ' on'}" data-pic="${x}" aria-label="صورة ${i + 1}"><img src="thumb/${x}.jpg" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/${x}.jpg'}"></button>`).join('') : '';
     $('pCat').innerHTML = `<span class="pc ${p.available ? 'ok' : 'no'}">${p.available ? 'متوفر' : 'نافد'}</span><span class="pc">${esc(p.category)}</span><span class="pc">رقم ${esc(p.id)}</span>${p.cars.map((c) => `<span class="pc">${esc(c)}</span>`).join('')}`; $('pName').textContent = p.name;
+    { let sc = state.car; if (sc === 'الكل') { try { sc = localStorage.getItem('albaron_car') || 'الكل'; } catch (e) { sc = 'الكل'; } }
+      const f = $('pFit'); f.className = 'fitline'; f.hidden = sc === 'الكل';
+      if (sc !== 'الكل') { if (p.cars.includes(sc)) { f.classList.add('ok'); f.textContent = `✓ تركب على سيارتك (${sc})`; } else if (p.cars.length) { f.classList.add('no'); f.textContent = `هذي القطعة مكتوبة لـ ${p.cars.join('، ')}. تأكد ويانا قبل الطلب إذا سيارتك ${sc}.`; } else { f.classList.add('no'); f.textContent = `نوع السيارة مو مذكور، اسألنا إذا تركب على ${sc}.`; } } }
     $('pPrice').textContent = fmt(p) || 'السعر عند الاستفسار';
     $('pNote').textContent = p.available ? C.priceNote : 'هذه القطعة نافدة حالياً. اسأل عنها على الواتساب.';
     $('pDesc').textContent = p.review ? 'اسم أو سعر هذه القطعة يحتاج تأكيد من الوكالة.' : '';
@@ -304,6 +324,53 @@
     $('productSheet').classList.add('open');
     if (push && location.hash !== '#p-' + id) history.pushState(null, '', '#p-' + id);
   }
+  // ===== الصق قائمتك =====
+  const toW = (s) => String(s).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  const parseLine = (raw, numbered) => {
+    let s = toW(raw).replace(/^[\s•·*▪●\-–]+/, '').trim();
+    if (numbered) s = s.replace(/^\d{1,3}\s*[.)\-–]\s*/, '');
+    let q = 1, m;
+    if ((m = s.match(/^(.*?)[\s]*(?:[×xX*]|عدد|العدد)\s*:?\s*(\d{1,3})\s*(?:حبه|حبة|حبات|قطعه|قطعة|قطع)?\s*$/))) { s = m[1]; q = +m[2]; }
+    else if ((m = s.match(/^(.*?)\s+(\d{1,3})\s*(?:حبه|حبة|حبات|قطعه|قطعة|قطع)\s*$/))) { s = m[1]; q = +m[2]; }
+    else if ((m = s.match(/^(.*\D)\s*[-–]\s*(\d{1,3})\s*$/))) { s = m[1]; q = +m[2]; }
+    else if ((m = s.match(/^(\d{1,3})\s*(?:[×xX*\-–]|حبه|حبة|قطعه|قطعة)?\s+(.*\S.*)$/)) && /\p{L}/u.test(m[2])) { q = +m[1]; s = m[2]; }
+    return { text: s.replace(/[\s\-–:،,]+$/, '').trim(), q: Math.max(1, Math.min(999, q || 1)) };
+  };
+  const bestMatch = (text) => {
+    const r = rankQuery(text); if (!r) return null;
+    let best = null, bh = 0, bs = 0;
+    products.forEach((p) => { const v = r.res.get(p.id); if (v && v.hit >= r.need && v.core >= r.core && (v.hit > bh || (v.hit === bh && v.sc > bs))) { best = p; bh = v.hit; bs = v.sc; } });
+    return best;
+  };
+  let pasteRows = [];
+  const openPaste = () => { $('pasteRes').innerHTML = ''; $('pasteSheet').classList.add('open'); setTimeout(() => $('pasteTxt').focus(), 250); };
+  $('qPaste').onclick = openPaste;
+  $('pasteGo').onclick = () => {
+    const lines = $('pasteTxt').value.split(/\n+/).map((x) => x.trim()).filter((x) => /\p{L}/u.test(x));
+    const numbered = lines.length > 1 && lines.slice(0, 3).every((x, i) => new RegExp('^\\s*' + (i + 1) + '\\s*[.)\\-–]').test(toW(x)));
+    pasteRows = lines.map((raw) => { const { text, q } = parseLine(raw, numbered); const p = text ? bestMatch(text) : null; return { raw: text || raw, q, p, on: true }; });
+    if (!pasteRows.length) { $('pasteRes').innerHTML = '<div class="empty">الصق القائمة أول.</div>'; return; }
+    const ok = pasteRows.filter((r) => r.p).length;
+    $('pasteRes').innerHTML = `<div class="xhead">لگينا ${arN(ok)} من ${arN(pasteRows.length)}. شيل الصح من أي سطر ما تريده.</div>` + pasteRows.map((r, i) => r.p
+      ? `<label class="pr"><input type="checkbox" data-pi="${i}" checked><span class="ci">${thumb(r.p)}</span><span class="t"><b>${esc(r.p.name)}</b><small>كتبت: ${esc(r.raw)} · ${fmt(r.p) || 'السعر عند الاستفسار'}</small></span><span class="q">× ${arN(r.q)}</span></label>`
+      : `<label class="pr miss"><input type="checkbox" data-pi="${i}" checked><span class="t"><b>${esc(r.raw)}</b><small>ما لگيناها بالموقع، تنرسل كنص وية الطلب</small></span><span class="q">× ${arN(r.q)}</span></label>`).join('')
+      + '<button class="primary" id="pasteAdd" type="button">أضف للقائمة</button>';
+    $('pasteAdd').onclick = () => {
+      document.querySelectorAll('#pasteRes [data-pi]').forEach((c) => { pasteRows[+c.dataset.pi].on = c.checked; });
+      pasteRows.filter((r) => r.on).forEach((r) => { if (r.p) cart[r.p.id] = (cart[r.p.id] || 0) + r.q; else extras.push(r.q > 1 ? `${r.raw} × ${r.q}` : r.raw); });
+      saveCart(); saveExtras(); $('pasteTxt').value = ''; closeSheets(); render(); openCart();
+    };
+  };
+
+  // ===== تسجيل البحث اللي ما لگى نتيجة =====
+  const missSent = new Set(); let missT = null;
+  function logMiss(q) {
+    if (!C.searchLogUrl || !C.searchLogEntry) return;
+    clearTimeout(missT);
+    missT = setTimeout(() => { const t = q.trim(); if (t.length < 3 || missSent.has(t) || t !== state.q.trim()) return; missSent.add(t);
+      try { const fd = new FormData(); fd.append(C.searchLogEntry, t); fetch(C.searchLogUrl, { method: 'POST', mode: 'no-cors', body: fd }); } catch (e) {} }, 2500);
+  }
+
   function closeSheets() {
     document.querySelectorAll('.sheet.open').forEach((s) => s.classList.remove('open'));
     if (location.hash.startsWith('#p-')) history.pushState(null, '', location.pathname + location.search);
@@ -335,6 +402,8 @@
     if (t.dataset.cat) { state.cat = t.dataset.cat; state.limit = 40; render(); $('count').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (t.dataset.car) { state.car = t.dataset.car; state.limit = 40; try { localStorage.setItem('albaron_car', state.car); } catch (e) {} render(); return; }
     if (t.dataset.reorder) { window.__reorder(+t.dataset.reorder); return; }
+    if (t.dataset.brand) { state.brand = t.dataset.brand; state.limit = 40; render(); $('count').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (t.dataset.xdel != null) { extras.splice(+t.dataset.xdel, 1); saveExtras(); renderCart(); return; }
     if (t.dataset.more) { state.limit += 40; render(); return; }
     if (t.dataset.open) { openProduct(t.dataset.open); return; }
     if (t.dataset.pic) { $('pImg').innerHTML = `<img src="clean/${t.dataset.pic}.jpg" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/${t.dataset.pic}.jpg'}">`; document.querySelectorAll('.pt').forEach((x) => x.classList.toggle('on', x === t)); return; }
@@ -522,12 +591,12 @@
   }
   function renderHistory() {
     const h = getHist();
-    $('history').innerHTML = h.length ? '<h4>طلباتي السابقة</h4>' + h.map((o, i) => `<div class="hrow"><span>${esc(o.date)} · ${o.count} قطعة${o.total ? ' · ' + arN(o.total) + ' د.ع' : ''}</span><button data-reorder="${i}">أعد الطلب</button></div>`).join('') : '';
+    $('history').innerHTML = h.length ? '<h4>طلباتي السابقة</h4>' + h.map((o, i) => `<div class="hrow"><span>${esc(o.date)} · ${arN(o.count)} قطعة${o.total ? ' · ' + arN(o.total) + ' د.ع' : ''}</span><button data-reorder="${i}">أعد الطلب</button></div>`).join('') : '';
   }
   window.__reorder = (i) => {
     const o = getHist()[i]; if (!o) return;
     cart = {}; o.items.forEach(([k, q]) => { if (products.find((p) => p.id === k)) cart[k] = q; });
-    saveCart(); renderCart();
+    saveCart(); renderCart(); render();
   };
 
   // ===== ما لكيت القطعة؟ =====

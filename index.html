@@ -352,6 +352,36 @@ header{background:rgba(10,9,8,.92);backdrop-filter:saturate(140%) blur(10px);-we
 .zoomv button{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.5);color:#fff;font-size:18px}
 /* بطاقات أكبر على الكمبيوتر */
 @media(min-width:900px){.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}}
+.qb.paste{background:linear-gradient(180deg,#E0C27E,#B68E44)!important;color:#0A0908!important;border-color:transparent!important;font-weight:700!important}
+.qb.paste svg{background:rgba(10,9,8,.15)!important;color:#0A0908!important}
+#brands{display:flex!important;gap:8px;overflow-x:auto;flex-wrap:nowrap;padding:0 16px 6px;scrollbar-width:none}
+#brands::-webkit-scrollbar{display:none}
+#brands .tile{width:auto;min-height:40px;flex-direction:row;padding:0 16px;border-radius:999px;white-space:nowrap;font-size:13.5px;letter-spacing:.3px}
+#brands .tile svg{display:none}
+@media(min-width:900px){#brands{flex-wrap:wrap}}
+.offers h3{color:#E6CF97}
+.offers .fcard{box-shadow:0 0 0 1px rgba(201,164,92,.45)}
+.fit{position:absolute;bottom:8px;right:8px;background:rgba(10,9,8,.82);color:#7BD3A4;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px}
+.fitline{font-size:13.5px;font-weight:600;border-radius:12px;padding:9px 12px}
+.fitline.ok{background:rgba(23,120,74,.16);color:#7BD3A4}
+.fitline.no{background:rgba(201,164,92,.12);color:#E6CF97}
+#pasteTxt{width:100%;min-height:150px;border-radius:14px;border:1px solid #2A251D;background:#0C0B09;color:var(--ink);padding:12px;font:inherit;font-size:15px;line-height:1.7;resize:vertical}
+#pasteRes{display:grid;gap:8px}
+.pr{display:flex;align-items:center;gap:10px;border:1px solid #24201A;border-radius:14px;padding:8px 10px;background:#14120F}
+.pr input{width:20px;height:20px;accent-color:#C9A45C;flex-shrink:0}
+.pr .ci{width:48px;height:48px;border-radius:10px;overflow:hidden;background:#EFEDE8;flex-shrink:0}
+.pr .ci img{width:100%;height:100%;object-fit:cover}
+.pr .t{display:flex;flex-direction:column;min-width:0;flex:1}
+.pr .t b{font-size:14px;font-weight:600;line-height:1.4}
+.pr .t small{font-size:12px;color:#8C8475}
+.pr.miss .t b{color:#E6CF97}
+.pr .q{font-weight:700;color:var(--gold2);white-space:nowrap}
+.xitem{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #221E18;color:#E6CF97;font-size:14px}
+.xitem span{flex:1}
+.xitem button{width:34px;height:34px;border-radius:50%;border:1px solid #2A251D;background:transparent;color:var(--ink)}
+.xhead{padding:12px 16px 4px;font-size:12.5px;color:#8C8475}
+.reo{margin:10px 16px 0;width:calc(100% - 32px)}
+#pasteGo,#pasteAdd{flex:none;min-height:54px;width:100%}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important;color:#000;font-family:Arial,Cairo,sans-serif;padding:10mm}
 #printArea h1{font-size:22pt;margin:0}#printArea table{width:100%;border-collapse:collapse;margin-top:8mm;font-size:12pt}
@@ -389,6 +419,7 @@ header{background:rgba(10,9,8,.92);backdrop-filter:saturate(140%) blur(10px);-we
   <div class="install" id="install"><span id="installText">ثبّت تطبيق البارون على موبايلك</span><button id="installBtn">تثبيت</button></div>
   <div class="guidebar"><button type="button" class="gb" id="guideBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>شلون أطلب؟ اضغط واسمع</button><button type="button" class="gb sz" id="sizeBtn" aria-label="كبّر الكتابة">أ+</button></div>
   <section class="quick" aria-label="طرق سريعة للطلب">
+    <button type="button" class="qb paste" id="qPaste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="4" width="10" height="4" rx="1"/><path d="M8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2M9 12h6M9 16h4"/></svg>الصق قائمتك</button>
     <button type="button" class="qb v" id="qVoice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>دوّر بالصوت</button>
     <a class="qb p" id="qPhoto" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>دز صورة القطعة</a>
     <a class="qb n" id="qNote" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 10v4M12 8v8M15 10v4"/></svg>اطلب بفويس</a>
@@ -396,7 +427,9 @@ header{background:rgba(10,9,8,.92);backdrop-filter:saturate(140%) blur(10px);-we
   </section>
   <div class="sec"><h3>اختار سيارتك</h3><div class="tiles one" id="cars" aria-label="نوع السيارة"></div></div>
   <div class="sec"><h3>شنو تحتاج؟</h3><nav class="tiles" id="chips" aria-label="التصنيفات"></nav></div>
+  <div class="sec" id="brandsSec" hidden><h3>الماركات</h3><div class="tiles one" id="brands" aria-label="الماركات"></div></div>
   <div class="note" id="priceNote"></div>
+  <section class="fresh offers" id="offersSec" hidden><h3>عروض</h3><div class="frow" id="offersRow"></div></section>
   <section class="fresh" id="fresh" hidden><h3>وصل حديثاً</h3><div class="frow" id="freshRow"></div></section>
   <div class="listhead"><b class="countline" id="count"></b><label class="sortw"><span>ترتيب</span><select id="sort" aria-label="ترتيب القطع"><option value="new">الأحدث</option><option value="lo">السعر: الأقل أولاً</option><option value="hi">السعر: الأعلى أولاً</option></select></label></div>
   <section class="grid" id="grid"><div class="loading">جاري التحميل…</div></section>
@@ -419,6 +452,7 @@ header{background:rgba(10,9,8,.92);backdrop-filter:saturate(140%) blur(10px);-we
     </div>
     <div class="fcol"><h4>العنوان</h4>
       <p>بغداد، السنك، شارع الجنابير قرب الكنيسة</p>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=%D8%A7%D9%84%D8%B3%D9%86%D9%83%20%D8%B4%D8%A7%D8%B1%D8%B9%20%D8%A7%D9%84%D8%AC%D9%86%D8%A7%D8%A8%D9%8A%D8%B1%20%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF" target="_blank" rel="noopener">موقعنا على الخريطة</a>
       <a href="https://www.facebook.com/profile.php?id=61579282667448" target="_blank" rel="noopener">صفحتنا على فيسبوك</a>
     </div>
   </div>
@@ -433,6 +467,7 @@ header{background:rgba(10,9,8,.92);backdrop-filter:saturate(140%) blur(10px);-we
     <div class="pthumbs" id="pThumbs"></div>
     <div class="pbody">
       <div class="cat" id="pCat"></div>
+      <div class="fitline" id="pFit" hidden></div>
       <h2 id="pName"></h2>
       <div class="pprice"><b id="pPrice"></b><span style="display:flex;gap:8px"><button class="share speak" id="speakBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>اسمع</button><button class="share" id="shareBtn" type="button">مشاركة</button></span></div>
       <div class="note" style="margin:0" id="pNote"></div>
@@ -443,6 +478,17 @@ header{background:rgba(10,9,8,.92);backdrop-filter:saturate(140%) blur(10px);-we
       </div>
       <ul class="ptrust"><li>توصيل لكل المحافظات من ٥٬٠٠٠ إلى ١٠٬٠٠٠ دينار</li><li>الدفع عند الاستلام أو ماستر كارد</li><li>بيع جملة، أقل قائمة ٥٠٬٠٠٠ دينار</li></ul>
       <div class="rel" id="pRelW" hidden><h4>من نفس التصنيف</h4><div class="frow" id="pRel"></div></div>
+    </div>
+  </div>
+</div>
+<div class="sheet" id="pasteSheet" role="dialog" aria-modal="true" aria-label="الصق قائمتك">
+  <div class="panel">
+    <div class="phead"><b>الصق قائمتك</b><button class="close" data-close aria-label="إغلاق">✕</button></div>
+    <div class="pbody">
+      <p class="desc">الصق قائمة القطع اللي عندك، كل قطعة بسطر ووياها العدد إذا تريد. نطابقها وية قطعنا ونضيفها لقائمتك، واللي ما نلگاها تنرسل وية الطلب كنص.</p>
+      <textarea id="pasteTxt" rows="7" placeholder="مثال:&#10;2 فلتر زيت كيا&#10;بلك ليزري تويوتا × 4&#10;شريط ستيرن النترا"></textarea>
+      <button class="primary" id="pasteGo" type="button">طابق القائمة</button>
+      <div id="pasteRes"></div>
     </div>
   </div>
 </div>
@@ -491,7 +537,7 @@ header{background:rgba(10,9,8,.92);backdrop-filter:saturate(140%) blur(10px);-we
   </div>
 </div>
 <div id="printArea"></div>
-<script src="config.js?v=21"></script>
-<script src="app.js?v=21"></script>
+<script src="config.js?v=22"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>
