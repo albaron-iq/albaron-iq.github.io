@@ -72,7 +72,9 @@
   let cart = {};
   try { cart = JSON.parse(localStorage.getItem('albaron_cart') || '{}') || {}; } catch (e) { cart = {}; }
   const saveCart = () => { try { localStorage.setItem('albaron_cart', JSON.stringify(cart)); } catch (e) {} };
-  const fmt = (p) => { const n = Number(String(p.price || '').replace(/[^\d]/g, '')); return n ? n.toLocaleString('en-US') + ' د.ع' : ''; };
+  const arN = (n) => Number(n).toLocaleString('en-US').replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]).replace(/,/g, '٬');
+  const arS = (s) => String(s).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]).replace(/(\S),(\S)/g, '$1٬$2');
+  const fmt = (p) => { const n = Number(String(p.price || '').replace(/[^\d]/g, '')); return n ? arN(n) + ' د.ع' : ''; };
   const priceHtml = (p) => fmt(p) ? `<span class="price">${fmt(p)}</span>` : '<span class="price ask">السعر عند الاستفسار</span>';
   const thumb = (p) => `<img src="thumb/${p.pid}.jpg" alt="" loading="lazy" decoding="async" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/${p.pid}.jpg'}else{this.style.display='none'}">`;
 
@@ -253,17 +255,17 @@
     }).join('') : '<div class="empty">القائمة فارغة. اختار القطع اللي تحتاجها.</div>';
     let total = 0, unknown = 0;
     ids.forEach((k) => { const p = products.find((x) => x.id === k); const n = p && Number(String(p.price || '').replace(/[^\d]/g, '')); if (n) total += n * cart[k]; else unknown++; });
-    $('barCount').textContent = total ? `${total.toLocaleString('en-US')} د.ع` : `${count} قطعة`;
+    $('barCount').textContent = total ? `${arN(total)} د.ع` : `${count} قطعة`;
     $('barProg').style.width = Math.min(100, Math.round(total / 500)) + '%';
-    $('barMin').textContent = !count ? '' : (total >= 50000 ? `${count} قطعة · وصلت الحد الأدنى للجملة` : `${count} قطعة · باقي ${(50000 - total).toLocaleString('en-US')} للحد الأدنى`);
+    $('barMin').textContent = !count ? '' : (total >= 50000 ? `${count} قطعة · وصلت الحد الأدنى للجملة` : `${count} قطعة · باقي ${arN(50000 - total)} للحد الأدنى`);
     $('barMin').classList.toggle('ok', total >= 50000);
-    $('total').textContent = count ? `المجموع التقريبي: ${total.toLocaleString('en-US')} د.ع${unknown ? ` + ${unknown} قطعة سعرها عند الاستفسار` : ''}` : '';
+    $('total').textContent = count ? `المجموع التقريبي: ${arN(total)} د.ع${unknown ? ` + ${unknown} قطعة سعرها عند الاستفسار` : ''}` : '';
     $('code').textContent = count ? `رقم الطلب: ${code}` : '';
     const lines = ids.map((k, i) => { const p = products.find((x) => x.id === k); return p ? `${i + 1}- ${p.name} (رقم ${p.id}) × ${cart[k]}` : ''; }).filter(Boolean);
     const cust = { name: $('custName').value.trim(), phone: $('custPhone').value.trim(), city: $('custCity').value, addr: $('custAddr').value.trim() };
     const info = [cust.name && `الاسم: ${cust.name}`, cust.phone && `الهاتف: ${cust.phone}`, cust.city && `المحافظة: ${cust.city}`, cust.addr && `العنوان: ${cust.addr}`].filter(Boolean).join('\n');
-    $('minWarn').textContent = count && total && !unknown && total < 50000 ? `أقل قائمة للجملة 50,000 دينار. باقيلك ${(50000 - total).toLocaleString('en-US')} د.ع` : '';
-    $('deliv').textContent = count ? `أجرة التوصيل${cust.city ? ' إلى ' + cust.city : ''}: من 5,000 إلى 10,000 د.ع حسب المحافظة` : '';
+    $('minWarn').textContent = count && total && !unknown && total < 50000 ? `أقل قائمة للجملة ${arN(50000)} دينار. باقيلك ${arN(50000 - total)} د.ع` : '';
+    $('deliv').textContent = count ? `أجرة التوصيل${cust.city ? ' إلى ' + cust.city : ''}: من ${arN(5000)} إلى ${arN(10000)} د.ع حسب المحافظة` : '';
     const msg = `السلام عليكم، طلب من موقع البارون\nرقم الطلب: ${code}\n${info ? info + '\n' : ''}\n${lines.join('\n')}\n\nعدد القطع: ${count}${total ? `\nالمجموع التقريبي: ${total.toLocaleString('en-US')} د.ع` : ''}`;
     lastOrder = { code, cust, total, unknown, count, items: ids.map((k) => [k, cart[k]]) };
     // رسالة الطلب: اسم وعدد وسعر بس، وبآخرها رابط الطلب على قالب الصفحة
@@ -494,15 +496,15 @@
     const rows = o.items.map(([k, q], i) => {
       const p = products.find((x) => x.id === k); if (!p) return '';
       const n = Number(String(p.price || '').replace(/[^\d]/g, ''));
-      return `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td>${esc(k)}</td><td>${q}</td><td>${n ? n.toLocaleString('en-US') : '—'}</td><td>${n ? (n * q).toLocaleString('en-US') : '—'}</td></tr>`;
+      return `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td>${esc(k)}</td><td>${q}</td><td>${n ? arN(n) : '—'}</td><td>${n ? arN(n * q) : '—'}</td></tr>`;
     }).join('');
     const c = o.cust;
     $('printArea').innerHTML = `<h1>وكالة البارون</h1><div>قطع غيار السيارات · جملة فقط · واتساب 07710000852</div>
       <div class="meta"><div>رقم الطلب: <b>${esc(o.code)}</b></div><div>التاريخ: ${new Date().toLocaleDateString('ar-IQ')}</div>
       <div>الاسم: ${esc(c.name)}</div><div>الهاتف: ${esc(c.phone)}</div><div>المحافظة: ${esc(c.city)}</div><div>العنوان: ${esc(c.addr)}</div></div>
       <table><thead><tr><th>ت</th><th>اسم القطعة</th><th>رقم</th><th>العدد</th><th>سعر المفرد</th><th>المجموع</th></tr></thead><tbody>${rows}</tbody></table>
-      <div class="tot">عدد القطع: ${o.count} · المجموع التقريبي: ${o.total.toLocaleString('en-US')} د.ع${o.unknown ? ` (+ ${o.unknown} قطعة سعرها عند الاستفسار)` : ''}</div>
-      <div class="small">الأسعار غير ثابتة وقابلة للتغيير، يتأكد السعر عند تجهيز الطلب. أجرة التوصيل من 5,000 إلى 10,000 دينار حسب المحافظة.</div>`;
+      <div class="tot">عدد القطع: ${o.count} · المجموع التقريبي: ${arN(o.total)} د.ع${o.unknown ? ` (+ ${o.unknown} قطعة سعرها عند الاستفسار)` : ''}</div>
+      <div class="small">الأسعار غير ثابتة وقابلة للتغيير، يتأكد السعر عند تجهيز الطلب. أجرة التوصيل من ٥٬٠٠٠ إلى ١٠٬٠٠٠ دينار حسب المحافظة.</div>`;
     setTimeout(() => window.print(), 150);
   };
 
@@ -517,7 +519,7 @@
   }
   function renderHistory() {
     const h = getHist();
-    $('history').innerHTML = h.length ? '<h4>طلباتي السابقة</h4>' + h.map((o, i) => `<div class="hrow"><span>${esc(o.date)} · ${o.count} قطعة${o.total ? ' · ' + o.total.toLocaleString('en-US') + ' د.ع' : ''}</span><button data-reorder="${i}">أعد الطلب</button></div>`).join('') : '';
+    $('history').innerHTML = h.length ? '<h4>طلباتي السابقة</h4>' + h.map((o, i) => `<div class="hrow"><span>${esc(o.date)} · ${o.count} قطعة${o.total ? ' · ' + arN(o.total) + ' د.ع' : ''}</span><button data-reorder="${i}">أعد الطلب</button></div>`).join('') : '';
   }
   window.__reorder = (i) => {
     const o = getHist()[i]; if (!o) return;
