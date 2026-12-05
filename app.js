@@ -14,13 +14,13 @@
 
   // أسماء مختلفة لنفس القطعة
   const SYN = [
-    ['بولبرن', 'بيرنك', 'بيرنغ', 'بلبرن', 'رولمان', 'bearing'], ['فيتبم', 'فيت بم', 'طرمبه', 'طرمبة', 'مضخه بنزين', 'مضخة بنزين', 'fuel pump', 'قاعده'],
+    ['بولبرن', 'بيرنك', 'بيرنغ', 'بلبرن', 'رولمان', 'bearing'], ['فيتبم', 'فيت بم', 'طرمبه', 'طرمبة', 'مضخه', 'fuel pump'], ['بانزين', 'بنزين', 'بانزينه'], ['هواء', 'هوا', 'air'],
     ['بلك', 'بوجي', 'شمعه', 'شمعة', 'spark'], ['كلوب', 'لمبه', 'لمبة', 'مصباح', 'ضوء'], ['هورن', 'زمور', 'بوري', 'منبه'],
     ['راديتر', 'رادياتير', 'مشع'], ['فلتر', 'فلاتر', 'filter'], ['قبق', 'غطا', 'غطاء'], ['مجول', 'حساس', 'سنسر', 'sensor'],
     ['ماطور', 'موطور', 'محرك', 'motor'], ['فيوز', 'فيوزات', 'fuse'], ['زنون', 'زينون', 'xenon'], ['سلكون', 'سيليكون', 'silicone'],
     ['واير', 'وايرات', 'سلك'], ['كتف', 'كويل', 'coil'],
     ['شريط ستيرن', 'سبايرل', 'سبيرال', 'clock spring', 'ستيرن'], ['سطب', 'ستوب', 'stop', 'جوزه سطب'], ['دبه', 'خزان', 'قربه', 'تانكي'],
-    ['فحمات', 'تيل', 'بريك', 'بريكات', 'brake'], ['دسك', 'ديسك', 'قرص', 'اقراص', 'disc'], ['مساعد', 'دبل', 'امساعد', 'شوك', 'عفشه'],
+    ['فحمات', 'تيل', 'بريك', 'بريكات', 'brake'], ['دسك', 'ديسك', 'قرص', 'اقراص', 'disc'], ['مساعد', 'مساعدات', 'امساعد', 'شوك', 'عفشه'],
     ['سير', 'قايش', 'حزام', 'belt'], ['ثرموستات', 'ترموستات', 'بلف ماء', 'thermostat'], ['كلج', 'كلتش', 'دبرياج', 'clutch'],
     ['دينمو', 'دينامو', 'مولد', 'alternator'], ['سلف', 'مارش', 'سلوف', 'starter'], ['بطاريه', 'باتري', 'battery'],
     ['صونده', 'هوز', 'خرطوم', 'بربيش'], ['مساحه', 'ماسحه', 'wiper'], ['مرايه', 'مراية', 'مرآه', 'mirror'], ['كمبروسر', 'كمبريسر', 'ضاغط'],
@@ -167,15 +167,16 @@
   const buildVoc = () => { const s = new Set(); products.forEach((p) => { p.words = [...new Set(p.key.split(' ').filter(Boolean).map(stripAl))]; p.words.forEach((w) => s.add(w)); }); VOC = [...s]; vocFor = products; };
   const tokScores = (t) => {
     const num = /^\d+$/.test(t);
-    const syn = num ? [] : SYN.filter((g) => g.some((w) => w === t || (t.length >= 3 && (w.startsWith(t) || t.startsWith(w))))).flat().flatMap((x) => x.split(' ')).map(stripAl).filter((x) => x.length >= 2);
-    const k = num ? 0 : t.length >= 7 ? 2 : t.length >= 3 ? 1 : 0;
+    const syn = num ? [] : SYN.filter((g) => g.some((w) => w === t || (t.length >= 3 && (w.startsWith(t) || t.startsWith(w))))).flat().filter((x) => !x.includes(' ')).map(stripAl).filter((x) => x.length >= 2);
+    const k = num ? 0 : t.length >= 7 ? 2 : t.length >= 4 ? 1 : 0;
+    const pre = (w) => w.startsWith(t) && (t.length >= 4 || w.length - t.length <= 2);
     const m = new Map();
     for (const w of VOC) {
       let s = 0;
       if (w === t) s = 3;
-      else if (w.startsWith(t)) s = 2.6;
-      else if (syn.some((x) => w === x || (x.length >= 3 && w.startsWith(x)))) s = 2.5;
-      else if (t.length >= 3 && w.includes(t)) s = 2;
+      else if (pre(w)) s = 2.6;
+      else if (syn.some((x) => w === x || (w.startsWith(x) && (x.length >= 4 || (x.length === 3 && w.length - x.length <= 2))))) s = 2.5;
+      else if (t.length >= 4 && w.includes(t)) s = 2;
       else if (k && lev(w, t, k) <= k) s = 1.5;
       else if (k && w.length > t.length && lev(w.slice(0, t.length), t, k) <= k) s = 1.2;
       if (s) m.set(w, s);
@@ -183,15 +184,23 @@
     return m;
   };
   const MK = new Set(MAKES.flatMap(([, ks]) => ks.flatMap((k) => k.split(' '))).map(stripAl));
+  const PHR = [['طرمبه بانزين', 'فيتبم'], ['طرمبه بنزين', 'فيتبم'], ['مضخه بانزين', 'فيتبم'], ['مضخه بنزين', 'فيتبم'], ['فيت بم', 'فيتبم'], ['طرمبه وقود', 'فيتبم']].map(([a, b]) => [norm(a), b]);
   const rankQuery = (q) => {
     if (vocFor !== products) buildVoc();
-    const toks = [...new Set(norm(q).split(' ').filter((t) => t && !STOP.has(t)).map(stripAl))];
+    let qn = norm(q); PHR.forEach(([a, b]) => { qn = qn.replace(a, b); });
+    const toks = [...new Set(qn.split(' ').filter((t) => t && !STOP.has(t)).map(stripAl))];
     if (!toks.length) return null;
     const maps = toks.map(tokScores); const res = new Map();
+    const rows = [], df = toks.map(() => 0);
     products.forEach((p) => {
+      const bs = toks.map((t, i) => { let b = 0; for (const w of p.words) { const v = maps[i].get(w); if (v > b) b = v; } if (!b && /\d/.test(t) && p.key.includes(t)) b = 3; if (b) df[i]++; return b; });
+      if (bs.some(Boolean)) rows.push([p, bs]);
+    });
+    const idf = df.map((d) => Math.log(1 + products.length / (d || 1)));
+    rows.forEach(([p, bs]) => {
       let hit = 0, sc = 0, core = 0;
-      toks.forEach((t, i) => { let b = 0; for (const w of p.words) { const v = maps[i].get(w); if (v > b) b = v; } if (!b && /\d/.test(t) && p.key.includes(t)) b = 3; if (b) { const wt = MK.has(t) ? 0.6 : 1; hit++; sc += b * wt; if (wt === 1) core++; } });
-      if (hit) res.set(p.id, { hit, sc, core });
+      bs.forEach((b, i) => { if (!b) return; const wt = MK.has(toks[i]) ? 0.6 : 1; hit++; sc += b * wt * idf[i]; if (wt === 1) core++; });
+      res.set(p.id, { hit, sc, core });
     });
     return { res, need: toks.length <= 2 ? toks.length : Math.ceil(toks.length * 0.6), core: toks.filter((t) => !MK.has(t)).length };
   };
@@ -220,6 +229,8 @@
     const brs = BRANDS.map(([b]) => b).filter((b) => (bc[b] || 0) >= 3);
     $('brandsSec').hidden = brs.length < 2;
     $('brands').innerHTML = ['الكل', ...brs].map((b) => `<button class="tile${b === state.brand ? ' on' : ''}" data-brand="${esc(b)}">${esc(b === 'الكل' ? 'كل الماركات' : b)}</button>`).join('');
+    $('fCar').innerHTML = [['الكل', 'الكل'], ...cars.map((m) => [m, m])].map(([v, l]) => `<option value="${esc(v)}"${v === state.car ? ' selected' : ''}>${esc(l)}</option>`).join('');
+    $('fBrand').innerHTML = ['الكل', ...brs].map((b) => `<option value="${esc(b)}"${b === state.brand ? ' selected' : ''}>${esc(b)}</option>`).join('');
     const plain = state.cat === 'الكل' && state.car === 'الكل' && state.brand === 'الكل' && !state.q.trim();
     const offs = products.filter((p) => p.offer && p.available);
     $('offersSec').hidden = !(plain && offs.length);
@@ -237,11 +248,13 @@
     }
     if (state.sort !== 'new') list = list.slice().sort((a, b) => { const x = pv(a), y = pv(b); if (!x || !y) return (!x) - (!y); return state.sort === 'lo' ? x - y : y - x; });
     const shown = list.slice(0, state.limit);
-    $('count').textContent = plain ? 'كل القطع' : (near ? `ما لگينا تطابق كامل، هذني أقرب ${arN(list.length)} قطعة` : `${arN(list.length)} قطعة`);
+    $('count').textContent = plain ? 'كل القطع' : (near ? `قطع قريبة من بحثك (${arN(list.length)})` : (list.length ? `${arN(list.length)} قطعة` : 'ما لگينا نتيجة'));
     if (rq && (near || !list.length)) logMiss(state.q);
     showSugg(list);
-    $('grid').innerHTML = list.length ? shown.map(card).join('') + (list.length > shown.length ? `<button class="more" data-more="1">عرض المزيد (${list.length - shown.length})</button>` : '')
-      : '<div class="empty">ما لكينا قطعة بهذا الاسم. دز اسمها على الواتساب ونتأكدلك.</div>';
+    const qx = state.q.trim(); const inX = extras.includes(qx);
+    const miss = rq && (near || !list.length) ? `<div class="missbox"><span>ما لگينا <b>«${esc(qx)}»</b> بالضبط بالموقع.${list.length ? ' هذني أقرب القطع إلها.' : ''} نگدر نوفرها لك: أضفها لطلبك وتوصلنا وية القائمة.</span><button type="button" data-xadd="1" class="${inX ? 'done' : ''}">${inX ? '✓ انضافت لطلبك' : 'أضف «' + esc(qx) + '» لطلبي'}</button></div>` : '';
+    $('grid').innerHTML = miss + (list.length ? shown.map(card).join('') + (list.length > shown.length ? `<button class="more" data-more="1">عرض المزيد (${list.length - shown.length})</button>` : '')
+      : '');
   }
 
   function showSugg(list) {
@@ -262,8 +275,8 @@
 
   function renderCart() {
     const ids = Object.keys(cart); const count = ids.reduce((a, k) => a + cart[k], 0);
-    $('badge').hidden = !count; $('badge').textContent = arN(count);
-    $('bar').style.display = count ? 'flex' : 'none';
+    $('badge').hidden = !(count + extras.length); $('badge').textContent = arN(count + extras.length);
+    $('bar').style.display = (count || extras.length) ? 'flex' : 'none';
     $('cartList').innerHTML = ids.length ? ids.map((k) => {
       const p = products.find((x) => x.id === k); if (!p) return '';
       return `<div class="citem"><div class="ci">${thumb(p)}</div>
@@ -403,6 +416,7 @@
     if (t.dataset.car) { state.car = t.dataset.car; state.limit = 40; try { localStorage.setItem('albaron_car', state.car); } catch (e) {} render(); return; }
     if (t.dataset.reorder) { window.__reorder(+t.dataset.reorder); return; }
     if (t.dataset.brand) { state.brand = t.dataset.brand; state.limit = 40; render(); $('count').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (t.dataset.xadd) { const v = state.q.trim(); if (v && !extras.includes(v)) { extras.push(v); saveExtras(); renderCart(); render(); } return; }
     if (t.dataset.xdel != null) { extras.splice(+t.dataset.xdel, 1); saveExtras(); renderCart(); return; }
     if (t.dataset.more) { state.limit += 40; render(); return; }
     if (t.dataset.open) { openProduct(t.dataset.open); return; }
@@ -418,6 +432,11 @@
   $('sugg').addEventListener('pointerdown', (e) => e.preventDefault());
   $('sugg').addEventListener('click', (e) => { $('sugg').hidden = true; if (e.target.closest('[data-all]')) { $('q').blur(); $('count').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
   $('sort').addEventListener('change', (e) => { state.sort = e.target.value; state.limit = 40; render(); });
+  $('fCar').addEventListener('change', (e) => { state.car = e.target.value; state.limit = 40; try { localStorage.setItem('albaron_car', state.car); } catch (er) {} render(); });
+  $('fBrand').addEventListener('change', (e) => { state.brand = e.target.value; state.limit = 40; render(); });
+  $('aPaste').onclick = () => $('qPaste').click();
+  $('aHelp').onclick = () => $('guideBtn').click();
+  { const ov = document.querySelector('#guideOv .ovp'); const q = document.querySelector('.quick'); const sz = $('sizeBtn'); if (ov && q) { const last = ov.lastElementChild; ov.insertBefore(q, last); if (sz) { sz.classList.add('qb'); sz.textContent = 'كبّر الكتابة أ+'; q.appendChild(sz); } } }
   $('pInc').onclick = () => { state.qty++; $('pQty').textContent = state.qty; };
   $('pDec').onclick = () => { state.qty = Math.max(1, state.qty - 1); $('pQty').textContent = state.qty; };
   $('pAdd').onclick = () => { add(state.sel, state.qty); added(state.sel, state.qty); closeSheets(); };
