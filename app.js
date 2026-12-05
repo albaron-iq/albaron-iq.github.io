@@ -288,7 +288,7 @@
     const pics = [p.pid, ...(dups[p.id] || [])];
     $('pImg').innerHTML = `<img src="clean/${p.pid}.jpg" alt="${esc(p.name)}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/${p.pid}.jpg'}else{this.style.display='none'}">`;
     $('pThumbs').innerHTML = pics.length > 1 ? pics.map((x, i) => `<button class="pt${i ? '' : ' on'}" data-pic="${x}" aria-label="صورة ${i + 1}"><img src="thumb/${x}.jpg" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/${x}.jpg'}"></button>`).join('') : '';
-    $('pCat').textContent = `${p.category} · رقم ${p.id}${p.cars.length ? ' · ' + p.cars.join('، ') : ''}`; $('pName').textContent = p.name;
+    $('pCat').innerHTML = `<span class="pc ${p.available ? 'ok' : 'no'}">${p.available ? 'متوفر' : 'نافد'}</span><span class="pc">${esc(p.category)}</span><span class="pc">رقم ${esc(p.id)}</span>${p.cars.map((c) => `<span class="pc">${esc(c)}</span>`).join('')}`; $('pName').textContent = p.name;
     $('pPrice').textContent = fmt(p) || 'السعر عند الاستفسار';
     $('pNote').textContent = p.available ? C.priceNote : 'هذه القطعة نافدة حالياً. اسأل عنها على الواتساب.';
     $('pDesc').textContent = p.review ? 'اسم أو سعر هذه القطعة يحتاج تأكيد من الوكالة.' : '';
