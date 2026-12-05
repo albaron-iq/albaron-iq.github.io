@@ -8,6 +8,7 @@
   const GEAR = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#8E6D2E" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = (s) => String(s || '').toLowerCase()
+    .replace(/[گک]/g, 'ك').replace(/چ/g, 'ج').replace(/پ/g, 'ب').replace(/ڤ/g, 'ف').replace(/ژ/g, 'ز').replace(/ی/g, 'ي')
     .replace(/[ً-ْـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
     .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
@@ -17,7 +18,14 @@
     ['بلك', 'بوجي', 'شمعه', 'شمعة', 'spark'], ['كلوب', 'لمبه', 'لمبة', 'مصباح', 'ضوء'], ['هورن', 'زمور', 'بوري', 'منبه'],
     ['راديتر', 'رادياتير', 'مشع'], ['فلتر', 'فلاتر', 'filter'], ['قبق', 'غطا', 'غطاء'], ['مجول', 'حساس', 'سنسر', 'sensor'],
     ['ماطور', 'موطور', 'محرك', 'motor'], ['فيوز', 'فيوزات', 'fuse'], ['زنون', 'زينون', 'xenon'], ['سلكون', 'سيليكون', 'silicone'],
-    ['واير', 'وايرات', 'سلك'], ['كتف', 'كويل', 'coil']
+    ['واير', 'وايرات', 'سلك'], ['كتف', 'كويل', 'coil'],
+    ['شريط ستيرن', 'سبايرل', 'سبيرال', 'clock spring', 'ستيرن'], ['سطب', 'ستوب', 'stop', 'جوزه سطب'], ['دبه', 'خزان', 'قربه', 'تانكي'],
+    ['فحمات', 'تيل', 'بريك', 'بريكات', 'brake'], ['دسك', 'ديسك', 'قرص', 'اقراص', 'disc'], ['مساعد', 'دبل', 'امساعد', 'شوك', 'عفشه'],
+    ['سير', 'قايش', 'حزام', 'belt'], ['ثرموستات', 'ترموستات', 'بلف ماء', 'thermostat'], ['كلج', 'كلتش', 'دبرياج', 'clutch'],
+    ['دينمو', 'دينامو', 'مولد', 'alternator'], ['سلف', 'مارش', 'سلوف', 'starter'], ['بطاريه', 'باتري', 'battery'],
+    ['صونده', 'هوز', 'خرطوم', 'بربيش'], ['مساحه', 'ماسحه', 'wiper'], ['مرايه', 'مراية', 'مرآه', 'mirror'], ['كمبروسر', 'كمبريسر', 'ضاغط'],
+    ['مروحه', 'فان', 'fan'], ['كاسكيت', 'جوان', 'gasket'], ['طرمبه ماء', 'واتر بم', 'water pump'], ['ماطور زراكه', 'ماطور مساحه', 'washer'],
+    ['زيت', 'دهن', 'oil'], ['جوزه', 'حساس', 'سويج'], ['كوع', 'وصله'], ['ليت', 'اضويه', 'ضوء', 'لايت', 'led']
   ].map((g) => g.map(norm));
   const expand = (tok) => { const g = SYN.find((x) => x.some((w) => w.startsWith(tok) || tok.startsWith(w))); return g ? [tok, ...g] : [tok]; };
 
@@ -130,8 +138,52 @@
   const matches = (p) => {
     if (state.cat === R ? !p.review : (state.cat === 'عروض' ? !p.offer : (state.cat !== 'الكل' && p.category !== state.cat))) return false;
     if (state.car !== 'الكل' && !p.cars.includes(state.car)) return false;
-    const toks = norm(state.q).split(' ').filter(Boolean);
-    return toks.every((t) => expand(t).some((w) => p.key.includes(w)));
+    return true;
+  };
+
+  // ===== بحث ذكي: يتحمل الأغلاط والكلمات الزايدة ويرتب بالأقرب =====
+  const STOP = new Set(['اريد', 'اريده', 'ابي', 'ابغي', 'احتاج', 'محتاج', 'عندكم', 'عدكم', 'اكو', 'يوجد', 'هل', 'متوفر', 'متوفره', 'موجود', 'سعر', 'بكم', 'شكد', 'كم', 'شي', 'قطعه', 'مال', 'تبع', 'حق', 'السلام', 'عليكم', 'لو', 'سمحت', 'رجاء', 'من', 'على', 'الى', 'في', 'و', 'يا', 'اخي', 'حجي', 'عيني', 'ابو', 'نوع', 'خاص', 'الخاص', 'اللي', 'هذا', 'هاي'].map(norm));
+  const stripAl = (w) => (w.length > 4 && w.startsWith('ال') ? w.slice(2) : w);
+  const lev = (a, b, max) => {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i]; let best = i;
+      for (let k = 1; k <= b.length; k++) { cur[k] = Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1)); if (cur[k] < best) best = cur[k]; }
+      if (best > max) return max + 1; prev = cur;
+    }
+    return prev[b.length];
+  };
+  let VOC = [], vocFor = null;
+  const buildVoc = () => { const s = new Set(); products.forEach((p) => { p.words = [...new Set(p.key.split(' ').filter(Boolean).map(stripAl))]; p.words.forEach((w) => s.add(w)); }); VOC = [...s]; vocFor = products; };
+  const tokScores = (t) => {
+    const num = /^\d+$/.test(t);
+    const syn = num ? [] : SYN.filter((g) => g.some((w) => w === t || (t.length >= 3 && (w.startsWith(t) || t.startsWith(w))))).flat().flatMap((x) => x.split(' ')).map(stripAl).filter((x) => x.length >= 2);
+    const k = num ? 0 : t.length >= 7 ? 2 : t.length >= 3 ? 1 : 0;
+    const m = new Map();
+    for (const w of VOC) {
+      let s = 0;
+      if (w === t) s = 3;
+      else if (w.startsWith(t)) s = 2.6;
+      else if (syn.some((x) => w === x || (x.length >= 3 && w.startsWith(x)))) s = 2.5;
+      else if (t.length >= 3 && w.includes(t)) s = 2;
+      else if (k && lev(w, t, k) <= k) s = 1.5;
+      else if (k && w.length > t.length && lev(w.slice(0, t.length), t, k) <= k) s = 1.2;
+      if (s) m.set(w, s);
+    }
+    return m;
+  };
+  const rankQuery = (q) => {
+    if (vocFor !== products) buildVoc();
+    const toks = [...new Set(norm(q).split(' ').filter((t) => t && !STOP.has(t)).map(stripAl))];
+    if (!toks.length) return null;
+    const maps = toks.map(tokScores); const res = new Map();
+    products.forEach((p) => {
+      let hit = 0, sc = 0;
+      toks.forEach((t, i) => { let b = 0; for (const w of p.words) { const v = maps[i].get(w); if (v > b) b = v; } if (!b && /\d/.test(t) && p.key.includes(t)) b = 3; if (b) { hit++; sc += b; } });
+      if (hit) res.set(p.id, { hit, sc });
+    });
+    return { res, need: toks.length <= 2 ? toks.length : Math.ceil(toks.length * 0.6) };
   };
 
   const card = (p) => `
@@ -157,12 +209,29 @@
     $('fresh').hidden = !plain;
     if (plain) $('freshRow').innerHTML = products.filter((p) => !p.review).slice(0, 12).map((p) => `<button class="fcard" data-open="${esc(p.id)}">${thumb(p)}<span>${esc(p.name)}</span><b>${fmt(p) || 'استفسر'}</b></button>`).join('');
     const pv = (p) => Number(String(p.price || '').replace(/[^\d]/g, '')) || 0;
-    let list = products.filter(matches);
+    let list = products.filter(matches); let near = false;
+    const rq = state.q.trim() ? rankQuery(state.q) : null;
+    if (rq) {
+      let L = list.filter((p) => { const r = rq.res.get(p.id); return r && r.hit >= rq.need; });
+      if (!L.length) { L = list.filter((p) => rq.res.has(p.id)); near = L.length > 0; }
+      L.sort((a, b) => { const x = rq.res.get(a.id), y = rq.res.get(b.id); return (y.hit - x.hit) || (y.sc - x.sc); });
+      list = L;
+    }
     if (state.sort !== 'new') list = list.slice().sort((a, b) => { const x = pv(a), y = pv(b); if (!x || !y) return (!x) - (!y); return state.sort === 'lo' ? x - y : y - x; });
     const shown = list.slice(0, state.limit);
-    $('count').textContent = plain ? 'كل القطع' : `${list.length} قطعة`;
+    $('count').textContent = plain ? 'كل القطع' : (near ? `ما لگينا تطابق كامل، هذني أقرب ${list.length} قطعة` : `${list.length} قطعة`);
+    showSugg(list);
     $('grid').innerHTML = list.length ? shown.map(card).join('') + (list.length > shown.length ? `<button class="more" data-more="1">عرض المزيد (${list.length - shown.length})</button>` : '')
       : '<div class="empty">ما لكينا قطعة بهذا الاسم. دز اسمها على الواتساب ونتأكدلك.</div>';
+  }
+
+  function showSugg(list) {
+    const box = $('sugg'); if (!box) return;
+    if (document.activeElement !== $('q') || state.q.trim().length < 2) { box.hidden = true; return; }
+    box.innerHTML = list.length ? list.slice(0, 6).map((p) => `<button class="sg" data-open="${esc(p.id)}">${thumb(p)}<span><b>${esc(p.name)}</b><small>${fmt(p) || 'السعر عند الاستفسار'}</small></span></button>`).join('')
+      + (list.length > 6 ? `<button class="sg all" data-all="1">عرض كل النتائج (${list.length})</button>` : '')
+      : '<div class="sg none">ما لگينا شي قريب. جرّب اسم ثاني أو دز اسمها على الواتساب.</div>';
+    box.hidden = false;
   }
 
   function orderCode() {
@@ -270,6 +339,11 @@
     if (t.dataset.dec) { add(t.dataset.dec, -1); return; }
   });
   $('q').addEventListener('input', (e) => { state.q = e.target.value; state.limit = 40; render(); });
+  $('q').addEventListener('focus', () => { if (state.q.trim()) render(); });
+  $('q').addEventListener('blur', () => setTimeout(() => { $('sugg').hidden = true; }, 180));
+  $('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('sugg').hidden = true; $('q').blur(); $('count').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+  $('sugg').addEventListener('pointerdown', (e) => e.preventDefault());
+  $('sugg').addEventListener('click', (e) => { $('sugg').hidden = true; if (e.target.closest('[data-all]')) { $('q').blur(); $('count').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
   $('sort').addEventListener('change', (e) => { state.sort = e.target.value; state.limit = 40; render(); });
   $('pInc').onclick = () => { state.qty++; $('pQty').textContent = state.qty; };
   $('pDec').onclick = () => { state.qty = Math.max(1, state.qty - 1); $('pQty').textContent = state.qty; };

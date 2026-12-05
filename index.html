@@ -208,6 +208,14 @@ body.big{zoom:1.18}
 .qb{min-height:62px!important;font-size:14px!important}
 .qb svg{padding:8px!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.sugg{margin-top:8px;background:#fff;border-radius:16px;overflow:hidden auto;max-height:min(62vh,440px);box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.sg{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--line);background:#fff;padding:8px 12px;text-align:right;color:var(--ink)}
+.sg img,.sg svg{width:46px;height:46px;border-radius:10px;object-fit:cover;flex-shrink:0;background:var(--soft)}
+.sg span{display:flex;flex-direction:column;min-width:0}
+.sg b{font-weight:600;font-size:14px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg small{color:var(--goldd);font-weight:700;font-size:12.5px}
+.sg.all{justify-content:center;font-weight:700;color:var(--goldd);min-height:46px;border-bottom:0}
+.sg.none{color:var(--muted);font-size:13.5px;padding:14px;border-bottom:0}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important;color:#000;font-family:Arial,Cairo,sans-serif;padding:10mm}
 #printArea h1{font-size:22pt;margin:0}#printArea table{width:100%;border-collapse:collapse;margin-top:8mm;font-size:12pt}
@@ -234,6 +242,7 @@ body.big{zoom:1.18}
       <input id="q" type="search" placeholder="اكتب أو اضغط المايك واحجي" aria-label="بحث">
       <button type="button" class="mic" id="micBtn" aria-label="دوّر بالصوت"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     </label>
+    <div class="sugg" id="sugg" hidden></div>
   </div>
 </header>
 <main class="wrap">
@@ -325,7 +334,7 @@ body.big{zoom:1.18}
   </div>
 </div>
 <div id="printArea"></div>
-<script src="config.js?v=16"></script>
-<script src="app.js?v=16"></script>
+<script src="config.js?v=17"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>
