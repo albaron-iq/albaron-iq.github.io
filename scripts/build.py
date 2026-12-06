@@ -1,13 +1,16 @@
 import json, os, glob, html
 from PIL import Image
 os.makedirs('thumb', exist_ok=True)
+# الصور المصغرة من الصور الأصلية (بدون شيل الخلفية)
+ORIG = 'data/thumb_orig.json'
+orig = set(json.load(open(ORIG))) if os.path.exists(ORIG) else set()
 for f in glob.glob('img/*.jpg'):
-    b = os.path.basename(f); t = 'thumb/' + b; c = 'clean/' + b
-    if os.path.exists(t):
-        with Image.open(t) as ti:
-            if max(ti.size) >= 600: continue
-    im = Image.open(c if os.path.exists(c) else f).convert('RGB'); im.thumbnail((640, 640), Image.LANCZOS)
+    b = os.path.basename(f); t = 'thumb/' + b
+    if b in orig and os.path.exists(t): continue
+    im = Image.open(f).convert('RGB'); im.thumbnail((640, 640), Image.LANCZOS)
     im.save(t, 'JPEG', quality=82, optimize=True, progressive=True)
+    orig.add(b)
+json.dump(sorted(orig), open(ORIG, 'w'))
 items = {i['n']: i['pid'] for i in json.load(open('data/items.json'))}
 recs = []
 for f in sorted(glob.glob('data/parts/part_*.json')): recs += json.load(open(f))
