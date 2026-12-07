@@ -79,7 +79,10 @@
   const arN = (n) => Number(n).toLocaleString('en-US').replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]).replace(/,/g, '٬');
   const arS = (s) => String(s).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]).replace(/(\S),(\S)/g, '$1٬$2');
   const fmt = (p) => { const n = Number(String(p.price || '').replace(/[^\d]/g, '')); return n ? arN(n) + ' د.ع' : ''; };
-  const priceHtml = (p) => fmt(p) ? `<span class="price">${fmt(p)}</span>` : '<span class="price ask">السعر عند الاستفسار</span>';
+  // عمر المنشور تقريباً من رقم صورة الفيسبوك (مرجع: منشور 5/12/2026)
+  const ASOF = Date.UTC(2026, 11, 5, 5, 48), AID = 122186213, APD = 130, OLD_DAYS = 60;
+  const postAge = (pid) => { const k = Number(String(pid || '').slice(0, 9)); return k ? (Date.now() - ASOF) / 864e5 + (AID - k) / APD : 0; };
+  const priceHtml = (p) => fmt(p) ? `<span class="price">${fmt(p)}${p.old ? '<small class="oldp">سعر قديم</small>' : ''}</span>` : '<span class="price ask">السعر عند الاستفسار</span>';
   const thumb = (p) => `<img src="thumb/${p.pid}.jpg" alt="" loading="lazy" decoding="async" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/${p.pid}.jpg'}else{this.style.display='none'}">`;
 
   function parseCSV(text) {
@@ -121,7 +124,7 @@
             if (r['متوفر'] !== undefined && r['متوفر'] !== '') e.available = !no(r['متوفر']);
             if (yes(r['مخفي'])) e.hidden = true;
             if (yes(r['عرض'])) e.offer = true;
-            if (r['تم التأكد'] !== undefined && yes(r['تم التأكد'])) e.review = false;
+            if (r['تم التأكد'] !== undefined && yes(r['تم التأكد'])) { e.review = false; e.confirmed = true; }
           });
         } catch (err) { /* إذا الجدول ما اشتغل نكمل بالبيانات الأصلية */ }
       }
@@ -130,7 +133,7 @@
         const review = e.review !== undefined ? e.review : !!r.review;
         const name = e.name || r.name || 'قطعة بدون اسم';
         const category = e.category || r.category || 'أخرى';
-        return { id: String(r.n), pid: pid[r.n], name, price: e.price !== undefined ? e.price : r.price, category, review, offer: !!e.offer,
+        return { id: String(r.n), pid: pid[r.n], name, price: e.price !== undefined ? e.price : r.price, category, review, offer: !!e.offer, old: !e.confirmed && postAge(pid[r.n]) > OLD_DAYS,
           available: e.available !== false, hidden: !!e.hidden, cars: makesOf(name), key: norm(name + ' ' + category + ' ' + r.n) };
       }).filter((p) => !p.hidden).sort((a, b) => (a.pid === b.pid ? 0 : (BigInt(b.pid) > BigInt(a.pid) ? 1 : -1)));
     } catch (err) {
@@ -327,7 +330,7 @@
       const f = $('pFit'); f.className = 'fitline'; f.hidden = sc === 'الكل';
       if (sc !== 'الكل') { if (p.cars.includes(sc)) { f.classList.add('ok'); f.textContent = `✓ تركب على سيارتك (${sc})`; } else if (p.cars.length) { f.classList.add('no'); f.textContent = `هذي القطعة مكتوبة لـ ${p.cars.join('، ')}. تأكد ويانا قبل الطلب إذا سيارتك ${sc}.`; } else { f.classList.add('no'); f.textContent = `نوع السيارة مو مذكور، اسألنا إذا تركب على ${sc}.`; } } }
     $('pPrice').textContent = fmt(p) || 'السعر عند الاستفسار';
-    $('pNote').textContent = p.available ? C.priceNote : 'هذه القطعة نافدة حالياً. اسأل عنها على الواتساب.';
+    $('pNote').textContent = p.available ? (p.old && fmt(p) ? 'هذا السعر من منشور قديم (أكثر من شهرين)، يتأكد السعر عند الطلب.' : C.priceNote) : 'هذه القطعة نافدة حالياً. اسأل عنها على الواتساب.';
     $('pDesc').textContent = p.review ? 'اسم أو سعر هذه القطعة يحتاج تأكيد من الوكالة.' : '';
     $('pQty').textContent = 1;
     const rel = products.filter((x) => x.id !== p.id && x.category === p.category && x.available && !x.review).slice(0, 10);
