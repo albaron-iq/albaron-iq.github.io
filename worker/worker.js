@@ -3,7 +3,7 @@
 const SITE = 'https://albaron-iq.github.io';
 const SHEET = 'https://docs.google.com/spreadsheets/d/1K3RmhOw2mrDjjgQuzSx-slGHVxdFxt8kQ2Cnx4IdjXM/export?format=csv&gid=98829136';
 const ORIGINS = ['https://albaron-iq.github.io'];
-const MODELS = ['gemini-flash-lite-latest', 'gemini-flash-latest'];
+const MODELS = ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
 let CACHE = { at: 0, text: '', ids: new Set() };
 
 const cors = (origin) => ({
@@ -74,8 +74,10 @@ async function ask(env, q) {
   };
   let last = '';
   for (const m of (env.MODEL ? [env.MODEL] : []).concat(MODELS)) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+    const call = () => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY }, body: JSON.stringify(body) });
+    let r = await call();
+    if (r.status === 503 || r.status === 500) { await new Promise((ok) => setTimeout(ok, 700)); r = await call(); }
     if (!r.ok) { last = r.status + ' ' + (await r.text()).slice(0, 200); continue; }
     const j = await r.json();
     const t = j?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '{}';

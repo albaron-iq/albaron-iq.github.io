@@ -68,7 +68,19 @@
 
   let products = [];
   let dups = {};
-  const state = { cat: 'الكل', car: 'الكل', brand: 'الكل', q: '', sel: null, qty: 1, limit: 40, sort: 'new' };
+  const state = { cat: 'الكل', car: 'الكل', brand: 'الكل', q: '', sel: null, qty: 1, limit: 40, sort: 'new', ai: null };
+  // ===== المساعد الذكي (وكيل Cloudflare + Gemini) =====
+  async function askAI(q) {
+    if (!C.agentUrl || !q) return;
+    state.ai = { q, loading: true }; render();
+    try {
+      const r = await fetch(C.agentUrl.replace(/\/$/, '') + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q }) });
+      const j = await r.json();
+      if (!r.ok || j.error) throw new Error(j.error || r.status);
+      state.ai = { q, ids: (j.ids || []).map(String), reply: j.reply || '' };
+    } catch (e) { state.ai = { q, ids: null, reply: 'المساعد مشغول هسه، جرّب بعد شوية أو اسألنا على الواتساب.' }; }
+    if (state.q.trim() === q) { render(); $('count').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }
   let extras = []; try { extras = JSON.parse(localStorage.getItem('albaron_extra') || '[]'); } catch (e) { extras = []; }
   const saveExtras = () => { try { localStorage.setItem('albaron_extra', JSON.stringify(extras)); } catch (e) {} };
   const BRANDS = [['NGK', ['ngk']], ['Champion', ['champion', 'شامبيون']], ['DIMA', ['dima', 'ديما']], ['Mobis', ['mobis', 'موبيس']], ['ACDelco', ['acdelco', 'ديلكو']], ['Niles', ['niles', 'نلز']], ['Hi-Q', ['hi q', 'hiq', 'هايكيو']], ['Denso', ['denso', 'دنسو']], ['Bosch', ['bosch', 'بوش']], ['Valeo', ['valeo', 'فاليو']], ['Osram', ['osram', 'اوسرام']], ['Philips', ['philips', 'فيليبس']], ['Mann', ['mann']], ['Varta', ['varta', 'فارتا']], ['Baron', ['baron']], ['Mando', ['mando', 'ماندو']], ['KYB', ['kyb']], ['Gates', ['gates']], ['Sankei', ['sankei', 'سانكي']], ['Koyo', ['koyo', 'كويو']], ['NTN', ['ntn']], ['Lochan', ['lochan']], ['Tungsram', ['tungsram']], ['Hyundai/Kia أصلي', ['hyundai kia', 'اصلي hyundai']]];
@@ -249,14 +261,19 @@
       L.sort((a, b) => { const x = rq.res.get(a.id), y = rq.res.get(b.id); return (y.hit - x.hit) || (y.sc - x.sc); });
       list = L;
     }
+    const ai = rq && state.ai && state.ai.q === state.q.trim() ? state.ai : null;
+    if (ai && ai.ids && ai.ids.length) { const byId = new Map(products.map((p) => [p.id, p])); list = ai.ids.map((i) => byId.get(i)).filter(Boolean); near = false; }
     if (state.sort !== 'new') list = list.slice().sort((a, b) => { const x = pv(a), y = pv(b); if (!x || !y) return (!x) - (!y); return state.sort === 'lo' ? x - y : y - x; });
     const shown = list.slice(0, state.limit);
     $('count').textContent = plain ? 'كل القطع' : (near ? `قطع قريبة من بحثك (${arN(list.length)})` : (list.length ? `${arN(list.length)} قطعة` : 'ما لگينا نتيجة'));
     if (rq && (near || !list.length)) logMiss(state.q);
     showSugg(list);
     const qx = state.q.trim(); const inX = extras.includes(qx);
-    const miss = rq && (near || !list.length) ? `<div class="missbox"><span>ما لگينا <b>«${esc(qx)}»</b> بالضبط بالموقع.${list.length ? ' هذني أقرب القطع إلها.' : ''} نگدر نوفرها لك: أضفها لطلبك وتوصلنا وية القائمة.</span><button type="button" data-xadd="1" class="${inX ? 'done' : ''}">${inX ? '✓ انضافت لطلبك' : 'أضف «' + esc(qx) + '» لطلبي'}</button></div>` : '';
-    $('grid').innerHTML = miss + (list.length ? shown.map(card).join('') + (list.length > shown.length ? `<button class="more" data-more="1">عرض المزيد (${list.length - shown.length})</button>` : '')
+    const aiHtml = !rq || !C.agentUrl ? '' : (ai && ai.loading ? '<div class="aibox"><span class="aispin"></span> المساعد دا يدوّر على طلبك…</div>'
+      : ai ? `<div class="aibox"><b>🤖 المساعد:</b> ${esc(ai.reply || (ai.ids && ai.ids.length ? 'هذني القطع اللي تطابق طلبك.' : 'ما لگيناها بالموقع، اسألنا على الواتساب.'))}</div>`
+      : `<button type="button" class="aibtn" data-ai="1">🤖 ${near || !list.length ? 'ما لگيتها؟' : 'مو هذا اللي تريده؟'} اسأل المساعد</button>`);
+    const miss = rq && (near || !list.length) && !(ai && ai.ids && ai.ids.length) ? `<div class="missbox"><span>ما لگينا <b>«${esc(qx)}»</b> بالضبط بالموقع.${list.length ? ' هذني أقرب القطع إلها.' : ''} نگدر نوفرها لك: أضفها لطلبك وتوصلنا وية القائمة.</span><button type="button" data-xadd="1" class="${inX ? 'done' : ''}">${inX ? '✓ انضافت لطلبك' : 'أضف «' + esc(qx) + '» لطلبي'}</button></div>` : '';
+    $('grid').innerHTML = aiHtml + miss + (list.length ? shown.map(card).join('') + (list.length > shown.length ? `<button class="more" data-more="1">عرض المزيد (${list.length - shown.length})</button>` : '')
       : '');
   }
 
@@ -421,6 +438,7 @@
     if (t.dataset.brand) { state.brand = t.dataset.brand; state.limit = 40; render(); $('count').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (t.dataset.xadd) { const v = state.q.trim(); if (v && !extras.includes(v)) { extras.push(v); saveExtras(); renderCart(); render(); } return; }
     if (t.dataset.xdel != null) { extras.splice(+t.dataset.xdel, 1); saveExtras(); renderCart(); return; }
+    if (t.dataset.ai) { askAI(state.q.trim()); return; }
     if (t.dataset.more) { state.limit += 40; render(); return; }
     if (t.dataset.open) { openProduct(t.dataset.open); return; }
     if (t.dataset.pic) { $('pImg').innerHTML = `<img src="img/${t.dataset.pic}.jpg" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/${t.dataset.pic}.jpg'}">`; document.querySelectorAll('.pt').forEach((x) => x.classList.toggle('on', x === t)); return; }

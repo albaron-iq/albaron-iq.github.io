@@ -10,6 +10,8 @@ window.ALBARON_CONFIG = {
     { id: "s", name: "السنك كروب", whatsapp: "9647710000852", show: "0771 000 0852" }
   ],
   // تقرير البحث بدون نتيجة: رابط formResponse لنموذج Google ورقم الحقل entry.xxxx
+  // المساعد الذكي (وكيل Cloudflare). إذا فارغ يختفي زر المساعد
+  agentUrl: "https://albaron-agent.nabaasharaf912.workers.dev",
   searchLogUrl: "",
   searchLogEntry: "",
   dataVersion: 1,
