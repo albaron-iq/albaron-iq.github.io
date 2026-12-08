@@ -90,6 +90,7 @@
   const saveCart = () => { try { localStorage.setItem('albaron_cart', JSON.stringify(cart)); } catch (e) {} };
   const arN = (n) => Number(n).toLocaleString('en-US').replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]).replace(/,/g, '٬');
   const arS = (s) => String(s).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]).replace(/(\S),(\S)/g, '$1٬$2');
+  const arD = (s) => String(s).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
   const fmt = (p) => { const n = Number(String(p.price || '').replace(/[^\d]/g, '')); return n ? arN(n) + ' د.ع' : ''; };
   // عمر المنشور تقريباً من رقم صورة الفيسبوك (مرجع: منشور 5/12/2026)
   const ASOF = Date.UTC(2026, 11, 5, 5, 48), AID = 122186213, APD = 130, OLD_DAYS = 60;
@@ -229,7 +230,7 @@
       <article class="card${p.available ? '' : ' oos'}">
         <button class="thumb" data-open="${esc(p.id)}" aria-label="${esc(p.name)}">${thumb(p)}${p.available ? '' : '<span class="out">نفد</span>'}${p.offer ? '<span class="off">عرض</span>' : ''}${state.car !== 'الكل' && p.cars.includes(state.car) ? `<span class="fit">✓ يركب على ${esc(state.car)}</span>` : ''}</button>
         <div class="info">
-          <div class="cat"><span>${esc(p.category)}</span><span class="pn">رقم ${esc(p.id)}</span></div>
+          <div class="cat"><span>${esc(p.category)}</span><span class="pn">رقم ${arD(esc(p.id))}</span></div>
           <div class="name">${esc(p.name)}</div>
           <div class="row">${priceHtml(p)}${cart[p.id] ? `<div class="cstep"><button data-dec="${esc(p.id)}" aria-label="أقل">−</button><span>${cart[p.id]}</span><button data-inc="${esc(p.id)}" aria-label="أكثر">+</button></div>` : `<button class="add" data-add="${esc(p.id)}" aria-label="أضف ${esc(p.name)} للقائمة">+</button>`}</div>
         </div>
@@ -275,8 +276,8 @@
     showSugg(list);
     const qx = state.q.trim(); const inX = extras.includes(qx);
     const aiHtml = !rq || !C.agentUrl ? '' : (ai && ai.loading ? '<div class="aibox"><span class="aispin"></span> المساعد دا يدوّر على طلبك…</div>'
-      : ai ? `<div class="aibox"><b>🤖 المساعد:</b> ${esc(ai.reply || (ai.ids && ai.ids.length ? 'هذني القطع اللي تطابق طلبك.' : 'ما لگيناها بالموقع، اسألنا على الواتساب.'))}</div>`
-      : `<button type="button" class="aibtn" data-ai="1">🤖 ${near || !list.length ? 'ما لگيتها؟' : 'مو هذا اللي تريده؟'} اسأل المساعد</button>`);
+      : ai ? `<div class="aibox"><b><svg class="aiic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg>المساعد:</b> ${esc(ai.reply || (ai.ids && ai.ids.length ? 'هذني القطع اللي تطابق طلبك.' : 'ما لگيناها بالموقع، اسألنا على الواتساب.'))}</div>`
+      : `<button type="button" class="aibtn" data-ai="1"><svg class="aiic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg>${near || !list.length ? 'ما لگيتها؟' : 'مو هذا اللي تريده؟'} اسأل المساعد</button>`);
     const miss = rq && (near || !list.length) && !(ai && ai.ids && ai.ids.length) ? `<div class="missbox"><span>ما لگينا <b>«${esc(qx)}»</b> بالضبط بالموقع.${list.length ? ' هذني أقرب القطع إلها.' : ''} نگدر نوفرها لك: أضفها لطلبك وتوصلنا وية القائمة.</span><button type="button" data-xadd="1" class="${inX ? 'done' : ''}">${inX ? '✓ انضافت لطلبك' : 'أضف «' + esc(qx) + '» لطلبي'}</button></div>` : '';
     $('grid').innerHTML = aiHtml + miss + (list.length ? shown.map(card).join('') + (list.length > shown.length ? `<button class="more" data-more="1">عرض المزيد (${list.length - shown.length})</button>` : '')
       : '');
@@ -288,7 +289,7 @@
     box.innerHTML = list.length ? list.slice(0, 6).map((p) => `<button class="sg" data-open="${esc(p.id)}">${thumb(p)}<span><b>${esc(p.name)}</b><small>${fmt(p) || 'السعر عند الاستفسار'}</small></span></button>`).join('')
       + (list.length > 6 ? `<button class="sg all" data-all="1">عرض كل النتائج (${list.length})</button>` : '')
       : '<div class="sg none">ما لگينا شي قريب. جرّب اسم ثاني أو دز اسمها على الواتساب.</div>';
-    if (C.agentUrl) box.innerHTML = '<button class="sg aisg" data-ai="1">🤖 ما لگيت اللي تريده؟ اسأل المساعد</button>' + box.innerHTML;
+    if (C.agentUrl) box.innerHTML = '<button class="sg aisg" data-ai="1"><svg class="aiic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg>ما لگيت اللي تريده؟ اسأل المساعد</button>' + box.innerHTML;
     box.hidden = false;
   }
 
@@ -306,8 +307,8 @@
     $('cartList').innerHTML = ids.length ? ids.map((k) => {
       const p = products.find((x) => x.id === k); if (!p) return '';
       return `<div class="citem"><div class="ci">${thumb(p)}</div>
-        <div class="cn"><b>${esc(p.name)}</b><small>رقم ${esc(p.id)} · ${fmt(p) ? fmt(p) + ' للقطعة' : 'السعر عند الاستفسار'}</small></div>
-        <div class="mini"><button data-dec="${esc(k)}" aria-label="أقل">−</button><span>${cart[k]}</span><button data-inc="${esc(k)}" aria-label="أكثر">+</button></div></div>`;
+        <div class="cn"><b>${esc(p.name)}</b><small>رقم ${arD(esc(p.id))} · ${fmt(p) ? fmt(p) + ' للقطعة' : 'السعر عند الاستفسار'}</small></div>
+        <div class="mini"><button data-dec="${esc(k)}" aria-label="أقل">−</button><span>${arD(cart[k])}</span><button data-inc="${esc(k)}" aria-label="أكثر">+</button></div></div>`;
     }).join('') + (extras.length ? '<div class="xhead">من قائمتك وما لگيناها بالموقع (تنرسل كنص وية الطلب):</div>' + extras.map((x, i) => `<div class="xitem"><span>${esc(x)}</span><button data-xdel="${i}" aria-label="حذف">✕</button></div>`).join('') : '')
       : (extras.length ? '<div class="xhead">من قائمتك وما لگيناها بالموقع (تنرسل كنص وية الطلب):</div>' + extras.map((x, i) => `<div class="xitem"><span>${esc(x)}</span><button data-xdel="${i}" aria-label="حذف">✕</button></div>`).join('') : '<div class="empty">القائمة فارغة. اختار القطع اللي تحتاجها.</div>' + (getHist().length ? '<button class="bigbtn y reo" data-reorder="0">أعد نفس طلبي السابق</button>' : ''));
     let total = 0, unknown = 0;
@@ -316,8 +317,8 @@
     $('barProg').style.width = Math.min(100, Math.round(total / 500)) + '%';
     $('barMin').textContent = !count ? '' : (total >= 50000 ? `${arN(count)} قطعة · وصلت الحد الأدنى للجملة` : `${arN(count)} قطعة · باقي ${arN(50000 - total)} للحد الأدنى`);
     $('barMin').classList.toggle('ok', total >= 50000);
-    $('total').textContent = count ? `المجموع التقريبي: ${arN(total)} د.ع${unknown ? ` + ${unknown} قطعة سعرها عند الاستفسار` : ''}` : '';
-    $('code').textContent = count ? `رقم الطلب: ${code}` : '';
+    $('total').textContent = count ? `المجموع التقريبي: ${arN(total)} د.ع${unknown ? ` + ${arD(unknown)} قطعة سعرها عند الاستفسار` : ''}` : '';
+    $('code').textContent = count ? `رقم الطلب: ${arD(code)}` : '';
     const lines = ids.map((k, i) => { const p = products.find((x) => x.id === k); return p ? `${i + 1}- ${p.name} (رقم ${p.id}) × ${cart[k]}` : ''; }).filter(Boolean);
     const cust = { name: $('custName').value.trim(), phone: $('custPhone').value.trim(), city: $('custCity').value, addr: $('custAddr').value.trim() };
     const info = [cust.name && `الاسم: ${cust.name}`, cust.phone && `الهاتف: ${cust.phone}`, cust.city && `المحافظة: ${cust.city}`, cust.addr && `العنوان: ${cust.addr}`].filter(Boolean).join('\n');
@@ -348,14 +349,14 @@
     const pics = [p.pid, ...(dups[p.id] || [])];
     $('pImg').innerHTML = `<img src="${IM(p.pid, 1)}" alt="${esc(p.name)}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${IM(p.pid, 1)}'}else{this.style.display='none'}">`;
     $('pThumbs').innerHTML = pics.length > 1 ? pics.map((x, i) => `<button class="pt${i ? '' : ' on'}" data-pic="${x}" aria-label="صورة ${i + 1}"><img src="${IM(x, 0)}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${IM(x, 1)}'}"></button>`).join('') : '';
-    $('pCat').innerHTML = `<span class="pc ${p.available ? 'ok' : 'no'}">${p.available ? 'متوفر' : 'نافد'}</span><span class="pc">${esc(p.category)}</span><span class="pc">رقم ${esc(p.id)}</span>${p.cars.map((c) => `<span class="pc">${esc(c)}</span>`).join('')}`; $('pName').textContent = p.name;
+    $('pCat').innerHTML = `<span class="pc ${p.available ? 'ok' : 'no'}">${p.available ? 'متوفر' : 'نافد'}</span><span class="pc">${esc(p.category)}</span><span class="pc">رقم ${arD(esc(p.id))}</span>${p.cars.map((c) => `<span class="pc">${esc(c)}</span>`).join('')}`; $('pName').textContent = p.name;
     { let sc = state.car; if (sc === 'الكل') { try { sc = localStorage.getItem('albaron_car') || 'الكل'; } catch (e) { sc = 'الكل'; } }
       const f = $('pFit'); f.className = 'fitline'; f.hidden = sc === 'الكل';
       if (sc !== 'الكل') { if (p.cars.includes(sc)) { f.classList.add('ok'); f.textContent = `✓ تركب على سيارتك (${sc})`; } else if (p.cars.length) { f.classList.add('no'); f.textContent = `هذي القطعة مكتوبة لـ ${p.cars.join('، ')}. تأكد ويانا قبل الطلب إذا سيارتك ${sc}.`; } else { f.classList.add('no'); f.textContent = `نوع السيارة مو مذكور، اسألنا إذا تركب على ${sc}.`; } } }
     $('pPrice').textContent = fmt(p) || 'السعر عند الاستفسار';
     $('pNote').textContent = p.available ? (p.old && fmt(p) ? 'هذا السعر من منشور قديم (أكثر من شهرين)، يتأكد السعر عند الطلب.' : C.priceNote) : 'هذه القطعة نافدة حالياً. اسأل عنها على الواتساب.';
     $('pDesc').textContent = p.review ? 'اسم أو سعر هذه القطعة يحتاج تأكيد من الوكالة.' : '';
-    $('pQty').textContent = 1;
+    $('pQty').textContent = arD(1);
     const rel = products.filter((x) => x.id !== p.id && x.category === p.category && x.available && !x.review).slice(0, 10);
     $('pRelW').hidden = !rel.length;
     $('pRel').innerHTML = rel.map((x) => `<button class="fcard" data-open="${esc(x.id)}">${thumb(x)}<span>${esc(x.name)}</span><b>${fmt(x) || 'استفسر'}</b></button>`).join('');
@@ -464,8 +465,8 @@
   $('aPaste').onclick = () => $('qPaste').click();
   $('aHelp').onclick = () => $('guideBtn').click();
   { const ov = document.querySelector('#guideOv .ovp'); const q = document.querySelector('.quick'); const sz = $('sizeBtn'); if (ov && q) { const last = ov.lastElementChild; ov.insertBefore(q, last); if (sz) { sz.classList.add('qb'); sz.textContent = 'كبّر الكتابة أ+'; q.appendChild(sz); } } }
-  $('pInc').onclick = () => { state.qty++; $('pQty').textContent = state.qty; };
-  $('pDec').onclick = () => { state.qty = Math.max(1, state.qty - 1); $('pQty').textContent = state.qty; };
+  $('pInc').onclick = () => { state.qty++; $('pQty').textContent = arD(state.qty); };
+  $('pDec').onclick = () => { state.qty = Math.max(1, state.qty - 1); $('pQty').textContent = arD(state.qty); };
   $('pAdd').onclick = () => { add(state.sel, state.qty); added(state.sel, state.qty); closeSheets(); };
   $('shareBtn').onclick = share;
   const openCart = () => { renderCart(); renderHistory(); $('cartSheet').classList.add('open'); };
