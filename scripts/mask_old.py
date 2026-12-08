@@ -50,11 +50,15 @@ def main():
                     seen.add(x); jobs.append((x, prices))
     jobs = jobs[:LIMIT]
     print('to mask:', len(jobs))
+    t0 = time.time(); budget = float(os.environ.get('MASK_MINUTES', '25')) * 60
     with ProcessPoolExecutor(os.cpu_count() or 2) as ex:
-        for pid, ok in ex.map(job, jobs, chunksize=4):
-            if ok is None: continue
-            done.append(pid)
-            if ok: nop.add(pid)
+        for i in range(0, len(jobs), 24):
+            if time.time() - t0 > budget:
+                print('time budget reached, rest next run'); break
+            for pid, ok in ex.map(job, jobs[i:i + 24]):
+                if ok is None: continue
+                done.append(pid)
+                if ok: nop.add(pid)
     json.dump(sorted(set(done)), open('data/nop_done.json', 'w'))
     json.dump(sorted(nop), open('data/nop.json', 'w'))
     print('masked total:', len(nop))
