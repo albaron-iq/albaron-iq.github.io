@@ -95,7 +95,9 @@
   const ASOF = Date.UTC(2026, 11, 5, 5, 48), AID = 122186213, APD = 130, OLD_DAYS = 60;
   const postAge = (pid) => { const k = Number(String(pid || '').slice(0, 9)); return k ? (Date.now() - ASOF) / 864e5 + (AID - k) / APD : 0; };
   const priceHtml = (p) => fmt(p) ? `<span class="price">${fmt(p)}${p.old ? '<small class="oldp">سعر قديم</small>' : ''}</span>` : '<span class="price ask">السعر عند الاستفسار</span>';
-  const thumb = (p) => `<img src="thumb/${p.pid}.jpg" alt="" loading="lazy" decoding="async" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/${p.pid}.jpg'}else{this.style.display='none'}">`;
+  let NOP = new Set(), OLDP = new Set();
+  const IM = (x, big) => (OLDP.has(String(x)) && NOP.has(String(x)) ? (big ? 'nop/' : 'nopt/') : (big ? 'img/' : 'thumb/')) + x + '.jpg';
+  const thumb = (p) => `<img src="${IM(p.pid, 0)}" alt="" loading="lazy" decoding="async" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${IM(p.pid, 1)}'}else{this.style.display='none'}">`;
 
   function parseCSV(text) {
     const rows = []; let row = [], cell = '', q = false;
@@ -122,6 +124,7 @@
       const pid = {}; items.forEach((it) => { pid[it.n] = it.pid; });
       const edits = await get('data/edits.json').catch(() => ({}));
       dups = await get('data/dups.json').catch(() => ({}));
+      NOP = new Set(await get('data/nop.json').catch(() => []));
       fetch('data/voice.json?t=' + Date.now()).then((r) => r.json()).then((j) => { VOICE = j || {}; }).catch(() => {});
       // تعديلات الموظفين من جدول Google
       if (C.sheetCsvUrl) {
@@ -154,6 +157,8 @@
     }
     for (const k of Object.keys(cart)) if (!products.find((p) => p.id === k)) delete cart[k];
     products.forEach((p) => { p.brands = brandsOf(p.name); });
+    OLDP = new Set();
+    products.forEach((p) => { if (p.old) { p.oldPrice = p.price; p.price = ''; OLDP.add(String(p.pid)); (dups[p.id] || []).forEach((x) => OLDP.add(String(x))); } });
     try { const sc = localStorage.getItem('albaron_car'); if (sc && products.some((p) => p.cars.includes(sc))) state.car = sc; } catch (e) {}
     render(); renderCart(); route();
   }
@@ -341,8 +346,8 @@
     const p = products.find((x) => x.id === id); if (!p) return;
     state.sel = id; state.qty = 1;
     const pics = [p.pid, ...(dups[p.id] || [])];
-    $('pImg').innerHTML = `<img src="img/${p.pid}.jpg" alt="${esc(p.name)}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/${p.pid}.jpg'}else{this.style.display='none'}">`;
-    $('pThumbs').innerHTML = pics.length > 1 ? pics.map((x, i) => `<button class="pt${i ? '' : ' on'}" data-pic="${x}" aria-label="صورة ${i + 1}"><img src="thumb/${x}.jpg" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/${x}.jpg'}"></button>`).join('') : '';
+    $('pImg').innerHTML = `<img src="${IM(p.pid, 1)}" alt="${esc(p.name)}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${IM(p.pid, 1)}'}else{this.style.display='none'}">`;
+    $('pThumbs').innerHTML = pics.length > 1 ? pics.map((x, i) => `<button class="pt${i ? '' : ' on'}" data-pic="${x}" aria-label="صورة ${i + 1}"><img src="${IM(x, 0)}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${IM(x, 1)}'}"></button>`).join('') : '';
     $('pCat').innerHTML = `<span class="pc ${p.available ? 'ok' : 'no'}">${p.available ? 'متوفر' : 'نافد'}</span><span class="pc">${esc(p.category)}</span><span class="pc">رقم ${esc(p.id)}</span>${p.cars.map((c) => `<span class="pc">${esc(c)}</span>`).join('')}`; $('pName').textContent = p.name;
     { let sc = state.car; if (sc === 'الكل') { try { sc = localStorage.getItem('albaron_car') || 'الكل'; } catch (e) { sc = 'الكل'; } }
       const f = $('pFit'); f.className = 'fitline'; f.hidden = sc === 'الكل';
@@ -442,7 +447,7 @@
     if (t.dataset.ai) { askAI(state.q.trim()); return; }
     if (t.dataset.more) { state.limit += 40; render(); return; }
     if (t.dataset.open) { openProduct(t.dataset.open); return; }
-    if (t.dataset.pic) { $('pImg').innerHTML = `<img src="img/${t.dataset.pic}.jpg" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/${t.dataset.pic}.jpg'}">`; document.querySelectorAll('.pt').forEach((x) => x.classList.toggle('on', x === t)); return; }
+    if (t.dataset.pic) { $('pImg').innerHTML = `<img src="${IM(t.dataset.pic, 1)}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${IM(t.dataset.pic, 1)}'}">`; document.querySelectorAll('.pt').forEach((x) => x.classList.toggle('on', x === t)); return; }
     if (t.dataset.add) { add(t.dataset.add, 1); added(t.dataset.add, 1); t.textContent = '✓'; setTimeout(() => (t.textContent = '+'), 700); return; }
     if (t.dataset.inc) { add(t.dataset.inc, 1); return; }
     if (t.dataset.dec) { add(t.dataset.dec, -1); return; }
@@ -530,7 +535,7 @@
       const pl = a.play(); if (pl && pl.catch) pl.catch(fail);
     };
     const live = () => play('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q=' + encodeURIComponent(text), fallback);
-    if (VOICE[p.id]) { play('audio/v/' + p.id + '_' + VOICE[p.id] + '.mp3', old); return; }
+    if (VOICE[p.id] && !p.old) { play('audio/v/' + p.id + '_' + VOICE[p.id] + '.mp3', old); return; }
     old();
     function old() {
     if (window.crypto && crypto.subtle) {
