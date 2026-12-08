@@ -72,7 +72,7 @@
   // ===== المساعد الذكي (وكيل Cloudflare + Gemini) =====
   async function askAI(q) {
     if (!C.agentUrl || !q) return;
-    state.ai = { q, loading: true }; render();
+    state.ai = { q, loading: true }; try { $('q').blur(); $('sugg').hidden = true; } catch (e) {} render(); $('count').scrollIntoView({ behavior: 'smooth', block: 'start' });
     try {
       const r = await fetch(C.agentUrl.replace(/\/$/, '') + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q }) });
       const j = await r.json();
@@ -283,6 +283,7 @@
     box.innerHTML = list.length ? list.slice(0, 6).map((p) => `<button class="sg" data-open="${esc(p.id)}">${thumb(p)}<span><b>${esc(p.name)}</b><small>${fmt(p) || 'السعر عند الاستفسار'}</small></span></button>`).join('')
       + (list.length > 6 ? `<button class="sg all" data-all="1">عرض كل النتائج (${list.length})</button>` : '')
       : '<div class="sg none">ما لگينا شي قريب. جرّب اسم ثاني أو دز اسمها على الواتساب.</div>';
+    if (C.agentUrl) box.innerHTML = '<button class="sg aisg" data-ai="1">🤖 ما لگيت اللي تريده؟ اسأل المساعد</button>' + box.innerHTML;
     box.hidden = false;
   }
 
