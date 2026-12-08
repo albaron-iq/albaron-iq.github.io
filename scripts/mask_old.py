@@ -2,6 +2,7 @@
 # الصورة الأصلية تبقى بـ img/ ، والمغطّاة تنحفظ بـ nop/ (كبيرة) و nopt/ (مصغرة).
 # الموقع يعرض المغطّاة بس للقطع القديمة اللي ما متأكَّد سعرها بالجدول.
 import json, os, re, glob, sys, time, datetime
+os.environ['OMP_THREAD_LIMIT'] = '1'  # tesseract: خيط واحد لكل عملية حتى ما يتزاحمون
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 
@@ -50,11 +51,12 @@ def main():
                     seen.add(x); jobs.append((x, prices))
     jobs = jobs[:LIMIT]
     print('to mask:', len(jobs))
-    t0 = time.time(); budget = float(os.environ.get('MASK_MINUTES', '25')) * 60
+    t0 = time.time(); budget = float(os.environ.get('MASK_MINUTES', '20')) * 60
     with ProcessPoolExecutor(os.cpu_count() or 2) as ex:
         for i in range(0, len(jobs), 24):
             if time.time() - t0 > budget:
                 print('time budget reached, rest next run'); break
+            print('batch', i, 'elapsed', int(time.time() - t0), flush=True)
             for pid, ok in ex.map(job, jobs[i:i + 24]):
                 if ok is None: continue
                 done.append(pid)
