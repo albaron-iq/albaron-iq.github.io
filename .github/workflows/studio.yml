@@ -83,6 +83,15 @@ jobs:
           git config user.email "albaron-bot@users.noreply.github.com"
           git add -A studio studio_t data/studio.json
           if ! git diff --cached --quiet; then git commit -q -m "صور المتجر الموحدة" && git pull --rebase -q && git push -q; fi
+      - name: catalog PDF (لما تخلص كل الصور)
+        run: |
+          if ! ls data/left_*.txt >/dev/null 2>&1; then
+            mkdir -p fonts
+            curl -sL -o fonts/Cairo.ttf "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bslnt,wght%5D.ttf"
+            python3 scripts/catalog.py
+            git add catalog.pdf
+            if ! git diff --cached --quiet; then git commit -q -m "كتالوج البارون" && git pull --rebase -q && git push -q; fi
+          fi
       - name: next round + pages
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
