@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scipy import ndimage
 
-VER = 9
+VER = 10
 S = 900
 BG = (243, 245, 248)
 NAVY = (14, 47, 99); YEL = (255, 196, 0); MUT = (107, 115, 133); LINE = (226, 230, 236)
@@ -116,11 +116,11 @@ def boxes(mask):
 
 
 def fit_lines(d, text, maxw, maxh, top=48, low=28):
-    for size in range(top, low - 1, -2):
+    for size in range(top, low - 1, -1):
         f = font(size)
         for nl in (1, 2):
             ls = wrap(d, text, f, maxw, nl)
-            if not ls[-1].endswith('…') and int(size * 1.35) * len(ls) <= maxh:
+            if not ls[-1].endswith('…') and int(size * 1.3) * len(ls) <= maxh:
                 return f, size, ls
     f = font(low); return f, low, wrap(d, text, f, maxw, 2)
 
@@ -142,37 +142,44 @@ def wrap(draw, text, f, maxw, lines=2):
     return out
 
 
-def tag(img, box, name, price):
-    """ملصق جديد موحّد فوك مكان الملصق القديم (يغطيه كامل)"""
+def tag(img, box, name, price, shadow=True):
+    """ملصق جديد موحّد بنفس حجم ومكان الملصق القديم بالضبط"""
     d = ImageDraw.Draw(img)
-    x0, y0, x1, y1 = box
-    r = min(24, (y1 - y0) // 3)
-    sh = Image.new('L', img.size, 0); ImageDraw.Draw(sh).rounded_rectangle((x0, y0 + 5, x1, y1 + 5), r, fill=60)
-    img.paste((20, 30, 60), mask=sh.filter(ImageFilter.GaussianBlur(8)))
-    d.rounded_rectangle(box, r, fill=(255, 255, 255), outline=YEL, width=3)
-    pad = max(10, (y1 - y0) // 8); H = y1 - y0; W = x1 - x0
+    x0, y0, x1, y1 = [int(v) for v in box]; H = y1 - y0; W = x1 - x0
+    r = max(4, min(24, H // 3))
+    if shadow:
+        sh = Image.new('L', img.size, 0); ImageDraw.Draw(sh).rounded_rectangle((x0, y0 + 5, x1, y1 + 5), r, fill=60)
+        img.paste((20, 30, 60), mask=sh.filter(ImageFilter.GaussianBlur(8)))
+    bw = 3 if H > 60 else 2
+    d.rounded_rectangle((x0, y0, x1, y1), r, fill=(255, 255, 255), outline=YEL, width=bw)
+    pad = max(3, int(min(H, W) * 0.09))
     stacked = W < 2.6 * H  # ملصق ضيق: الاسم فوك والسعر جوة
-    ptxt = price or 'اسأل عن السعر'
+    ptxt = (price + ' د.ع') if price else 'اسأل عن السعر'
+    def fitfont(txt, maxw, maxh, wgt):
+        for sz in range(int(maxh), 7, -1):
+            f = font(sz, wgt)
+            if d.textlength(txt, font=f, direction='rtl') <= maxw:
+                return f
+        return font(8, wgt)
     if stacked:
-        ph = int(H * 0.40); nb = (x0 + pad, y0 + pad, x1 - pad, y1 - pad - ph - 4)
-        fp = font(max(22, min(44, int(ph * (0.62 if price else 0.42)))), 'Bold' if price else 'SemiBold')
-        pw = d.textlength(ptxt, font=fp, direction='rtl') + (d.textlength(' د.ع', font=fp) if price else 0) + 28
-        pw = min(pw, W - 2 * pad)
+        ph = int((H - 2 * pad) * 0.42); nb = (x0 + pad, y0 + pad, x1 - pad, y1 - pad - ph - max(2, pad // 2))
+        fp = fitfont(ptxt, W - 2 * pad - 16, ph * 0.66, 'Bold' if price else 'SemiBold')
+        pw = min(W - 2 * pad, d.textlength(ptxt, font=fp, direction='rtl') + 16)
         cx = (x0 + x1) / 2; pb = (cx - pw / 2, y1 - pad - ph, cx + pw / 2, y1 - pad)
     else:
         ph = H - 2 * pad
-        fp = font(max(22, min(46, int(ph * (0.5 if price else 0.34)))), 'Bold' if price else 'SemiBold')
-        pw = d.textlength(ptxt, font=fp, direction='rtl') + (d.textlength(' د.ع', font=fp) if price else 0) + 30
-        pw = min(pw, 0.42 * W)
+        fp = fitfont(ptxt, 0.42 * W - 16, ph * (0.5 if price else 0.36), 'Bold' if price else 'SemiBold')
+        pw = min(0.42 * W, d.textlength(ptxt, font=fp, direction='rtl') + 16)
         pb = (x0 + pad, y0 + pad, x0 + pad + pw, y1 - pad); nb = (pb[2] + pad, y0 + pad, x1 - pad, y1 - pad)
+    pr_ = max(3, min(18, int((pb[3] - pb[1]) / 2)))
     if price:
-        d.rounded_rectangle(pb, min(18, int((pb[3] - pb[1]) / 2)), fill=YEL)
-        d.text(((pb[0] + pb[2]) / 2, (pb[1] + pb[3]) / 2 + 1), price + ' د.ع', font=fp, fill=NAVY, anchor='mm', direction='rtl')
+        d.rounded_rectangle(pb, pr_, fill=YEL)
     else:
-        d.rounded_rectangle(pb, min(18, int((pb[3] - pb[1]) / 2)), outline=NAVY, width=2)
-        d.text(((pb[0] + pb[2]) / 2, (pb[1] + pb[3]) / 2 + 1), ptxt, font=fp, fill=NAVY, anchor='mm', direction='rtl')
-    f, size, ls = fit_lines(d, name, nb[2] - nb[0], nb[3] - nb[1], top=max(30, min(52, int((nb[3] - nb[1]) * 0.8))))
-    lh = int(size * 1.35); cy = (nb[1] + nb[3]) / 2; top = cy - lh * (len(ls) - 1) / 2
+        d.rounded_rectangle(pb, pr_, outline=NAVY, width=2)
+    d.text(((pb[0] + pb[2]) / 2, (pb[1] + pb[3]) / 2 + 1), ptxt, font=fp, fill=NAVY, anchor='mm', direction='rtl')
+    nh = nb[3] - nb[1]
+    f, size, ls = fit_lines(d, name, nb[2] - nb[0], nh, top=max(10, min(52, int(nh * 0.8))), low=9)
+    lh = int(size * 1.3); cy = (nb[1] + nb[3]) / 2; top = cy - lh * (len(ls) - 1) / 2
     ax = (nb[0] + nb[2]) / 2 if stacked else nb[2]
     for i, l in enumerate(ls):
         d.text((ax, top + i * lh), l, font=f, fill=NAVY, anchor='mm' if stacked else 'rm', direction='rtl')
@@ -231,6 +238,7 @@ def text_boxes(im):
                     bx[i] = [min(A[0], B[0]), min(A[1], B[1]), max(A[2], B[2]), max(A[3], B[3]), tuple(p or q for p, q in zip(A[4], B[4]))]; bx.pop(j); merged = True; break
             if merged:
                 break
+    bx = [b for b in bx if (b[2] - b[0]) > 0.08 * small.width and (b[3] - b[1]) > 0.022 * small.height]  # نشيل التشويش الصغير
     return [((int(b[0] * sx), int(b[1] * sx), int(b[2] * sx), int(b[3] * sx)), b[4][0] or (b[4][1] and b[4][2])) for b in bx]
 
 
@@ -314,7 +322,8 @@ def make(row):
                             if ar_[i_ - 1] < 0.35 * ar_.sum():
                                 a[lab == i_] = 0
             elif any(not (s_[2] < x0 or s_[0] > x1 or s_[3] < y0 or s_[1] > y1) for s_ in sure):
-                ex, ey = int((x1 - x0) * 0.12), int((y1 - y0) * 0.2)  # نغطي حتى إطار الملصق مو بس الكتابة
+                x0, y0, x1, y1 = b  # حدود الملصق نفسه بدون التوسيع
+                ex, ey = int((x1 - x0) * 0.03) + 2, int((y1 - y0) * 0.08) + 2
                 hb = [max(0, x0 - ex), max(0, y0 - ey), min(W, x1 + ex), min(H, y1 + ey)]
                 # إذا الكتابة على شريط إعلان ملوّن قوي (أحمر/أصفر...)، نغطي الشريط كله
                 bw, bh = x1 - x0, y1 - y0
@@ -358,10 +367,10 @@ def make(row):
         cover_boxes = [mapb(h) for h in holes]
     else:
         # صورة كومة: نختار مربع من الصورة بعيد عن الملصقات القديمة ونعرضه كنافذة أنيقة على نفس الخلفية
-        side = int(min(W, H) * 0.86); best = None
-        for yy in np.linspace(0, H - side, 7).astype(int):
-            for xx in np.linspace(0, W - side, 7).astype(int):
-                ov = sum(max(0, min(xx + side, b[2]) - max(xx, b[0])) * max(0, min(yy + side, b[3]) - max(yy, b[1])) for b in old)
+        side = int(min(W, H) * 0.7); best = None
+        for yy in np.linspace(0, H - side, 11).astype(int):
+            for xx in np.linspace(0, W - side, 11).astype(int):
+                ov = sum(max(0, min(xx + side, b[2] + 20) - max(xx, b[0] - 20)) * max(0, min(yy + side, b[3] + 20) - max(yy, b[1] - 20)) for b in old)
                 cc = abs((xx + side / 2) - W / 2) + abs((yy + side / 2) - H / 2)
                 sc = ov * 10 + cc
                 if best is None or sc < best[0]:
@@ -377,24 +386,24 @@ def make(row):
         frame.paste(win, (px, py), mk2)
         kw = T / side
         cover_boxes = []
-        for b in sure:  # أي ملصق باقي داخل النافذة ينغطى
+        for b in old:  # أي ملصق باقي داخل النافذة ينغطى
             bx0, by0, bx1, by1 = max(b[0], xx), max(b[1], yy), min(b[2], xx + side), min(b[3], yy + side)
-            if bx1 > bx0 and by1 > by0:
+            ia = max(0, bx1 - bx0) * max(0, by1 - by0); ba = (b[2] - b[0]) * (b[3] - b[1])
+            if bx1 > bx0 and by1 > by0 and (ia > 0.3 * ba or ia > 0.015 * side * side):
                 cover_boxes.append((fx + px + (bx0 - xx) * kw, fy + py + (by0 - yy) * kw, fx + px + (bx1 - xx) * kw, fy + py + (by1 - yy) * kw))
     row['mode'] = f"{mode} old={len(old)} holes={len(holes) if mode == 'cut' else '-'}"
     shf = Image.new('L', (S, S), 0); ImageDraw.Draw(shf).rounded_rectangle((fx, fy + 6, fx + F, fy + F + 6), 30, fill=45)
     canvas.paste((30, 40, 70), mask=shf.filter(ImageFilter.GaussianBlur(12)))
     mk = Image.new('L', (F, F), 0); ImageDraw.Draw(mk).rounded_rectangle((0, 0, F - 1, F - 1), 30, fill=255)
     canvas.paste(frame, (fx, fy), mk)
-    def fitbox(b, minw=0.62 * F, minh=0.15 * F):
-        x0, y0, x1, y1 = b; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-        w = max(x1 - x0 + 20, minw); h = max(y1 - y0 + 16, minh)
-        w = min(w, F - 24); h = min(h, F * 0.6)
-        x0 = min(max(cx - w / 2, fx + 12), fx + F - 12 - w); y0 = min(max(cy - h / 2, fy + 12), fy + F - 12 - h)
-        return (int(x0), int(y0), int(x0 + w), int(y0 + h))
+    def fitbox(b):
+        # نفس حجم ومكان الملصق القديم بالضبط (هامش ٢ بكسل حتى ما يبين طرفه)
+        x0, y0, x1, y1 = b[0] - 2, b[1] - 2, b[2] + 2, b[3] + 2
+        x0 = max(x0, fx + 2); y0 = max(y0, fy + 2); x1 = min(x1, fx + F - 2); y1 = min(y1, fy + F - 2)
+        return (int(x0), int(y0), int(x1), int(y1))
     if cover_boxes:
         cover_boxes = sorted(cover_boxes, key=lambda b: -(b[2] - b[0]) * (b[3] - b[1]))
-        tag(canvas, fitbox(cover_boxes[0]), row['name'], row['price'])
+        tag(canvas, fitbox(cover_boxes[0]), row['name'], row['price'], shadow=False)
         for b in cover_boxes[1:]:  # أي ملصق قديم ثاني: زجاج مضبب ناعم فوكه
             x0, y0, x1, y1 = [int(v) for v in (b[0] - 12, b[1] - 10, b[2] + 12, b[3] + 10)]
             reg = canvas.crop((x0, y0, x1, y1)).filter(ImageFilter.GaussianBlur(14))
