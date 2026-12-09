@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scipy import ndimage
 
-VER = 7
+VER = 8
 S = 900
 BG = (243, 245, 248)
 NAVY = (14, 47, 99); YEL = (255, 196, 0); MUT = (107, 115, 133); LINE = (226, 230, 236)
@@ -185,15 +185,22 @@ AR_RE = re.compile('[؀-ۿ]')
 def text_boxes(im):
     """أماكن الكتابة العربية والأسعار المضافة على الصورة (الملصقات القديمة) عن طريق OCR"""
     import subprocess, tempfile
+    from PIL import ImageOps
     small = im.copy(); small.thumbnail((1000, 1000)); sx = im.width / small.width
-    with tempfile.NamedTemporaryFile(suffix='.png') as tf:
-        small.save(tf.name)
-        try:
-            out = subprocess.run(['tesseract', tf.name, '-', '-l', 'ara', '--psm', '11', 'tsv'], capture_output=True, text=True, timeout=60).stdout
-        except Exception:
-            return []
+    g = small.convert('L')
+    sat = Image.fromarray((np.asarray(small).max(2).astype(int) - np.asarray(small).min(2)).clip(0, 255).astype('uint8'))
+    variants = [small, ImageOps.invert(g), ImageOps.autocontrast(sat), ImageOps.invert(ImageOps.autocontrast(sat))]
+    out = ''
+    for v in variants:
+        with tempfile.NamedTemporaryFile(suffix='.png') as tf:
+            v.save(tf.name)
+            try:
+                o = subprocess.run(['tesseract', tf.name, '-', '-l', 'ara+eng', '--psm', '11', 'tsv'], capture_output=True, text=True, timeout=60).stdout
+                out += '\n'.join(o.splitlines()[1:]) + '\n'
+            except Exception:
+                pass
     words = []
-    for ln in out.splitlines()[1:]:
+    for ln in out.splitlines():
         p = ln.split('\t')
         if len(p) < 12 or not p[11].strip():
             continue
@@ -209,7 +216,8 @@ def text_boxes(im):
             pw = bool(re.search(r'دينار|السعر|سعر|الف|ألف|د\.ع', t))
             num = [int(v) for v in re.findall(r'\d{3,7}', t.translate(str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')))]
             pn = any(v >= 250 and v % 250 == 0 for v in num)
-            words.append([x, y, x + w, y + h, (pw, ar >= 2, pn)])
+            big = pn and h > 0.045 * small.height  # رقم سعر كبير بإعلان مصمم
+            words.append([x, y, x + w, y + h, (pw or big, ar >= 2, pn)])
     # دمج الكلمات القريبة إلى كتل
     H = small.height; merged = True
     bx = [list(w) for w in words]
@@ -296,8 +304,18 @@ def make(row):
             surrounded = ring / max(1, ringn) > 0.55
             if inside < 0.5 or not surrounded:
                 a[y0:y1, x0:x1] = 0  # ملصق على الخلفية: يروح وية الخلفية
+                if any(not (s_[2] < x0 or s_[0] > x1 or s_[3] < y0 or s_[1] > y1) for s_ in sure):
+                    # شريط إعلان (شكل ملون حوالين السعر): ينشال كله إذا هو قطعة منفصلة عن القطعة
+                    lab, n = ndimage.label(a > 128)
+                    if n > 1:
+                        ar_ = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1)); big_i = int(np.argmax(ar_)) + 1
+                        ids = set(np.unique(lab[max(0, y0 - r):y1 + r, max(0, x0 - r):x1 + r])) - {0, big_i}
+                        for i_ in ids:
+                            if ar_[i_ - 1] < 0.35 * ar_.sum():
+                                a[lab == i_] = 0
             elif any(not (s_[2] < x0 or s_[0] > x1 or s_[3] < y0 or s_[1] > y1) for s_ in sure):
-                holes.append((x0, y0, x1, y1))  # ملصق سعر فوك القطعة: ينغطى بالملصق الجديد
+                ex, ey = int((x1 - x0) * 0.12), int((y1 - y0) * 0.2)  # نغطي حتى إطار الملصق مو بس الكتابة
+                holes.append((max(0, x0 - ex), max(0, y0 - ey), min(W, x1 + ex), min(H, y1 + ey)))  # ملصق سعر فوك القطعة: ينغطى بالملصق الجديد
             # غير هيچ = كتابة مطبوعة على العلبة، تبقى
         # نشيل القطع الصغيرة المتبقية من الملصقات
         lab, n = ndimage.label(a > 128)
@@ -325,12 +343,30 @@ def make(row):
         mapb = lambda b: (fx + px + (b[0] - bb[0]) * k, fy + py + (b[1] - bb[1]) * k, fx + px + (b[2] - bb[0]) * k, fy + py + (b[3] - bb[1]) * k)
         cover_boxes = [mapb(h) for h in holes]
     else:
-        kk = max(F / W, F / H)
-        bgp = im.resize((int(W * kk) + 1, int(H * kk) + 1)).crop((0, 0, F, F)).filter(ImageFilter.GaussianBlur(30))
-        frame = Image.blend(bgp, backdrop(F, F), 0.6)
-        k = min(F / W, F / H); pw, ph = int(W * k), int(H * k); px, py = (F - pw) // 2, (F - ph) // 2
-        frame.paste(im.resize((pw, ph), Image.LANCZOS), (px, py))
-        cover_boxes = [(fx + px + b[0] * k, fy + py + b[1] * k, fx + px + b[2] * k, fy + py + b[3] * k) for b in sure]
+        # صورة كومة: نختار مربع من الصورة بعيد عن الملصقات القديمة ونعرضه كنافذة أنيقة على نفس الخلفية
+        side = int(min(W, H) * 0.86); best = None
+        for yy in np.linspace(0, H - side, 7).astype(int):
+            for xx in np.linspace(0, W - side, 7).astype(int):
+                ov = sum(max(0, min(xx + side, b[2]) - max(xx, b[0])) * max(0, min(yy + side, b[3]) - max(yy, b[1])) for b in old)
+                cc = abs((xx + side / 2) - W / 2) + abs((yy + side / 2) - H / 2)
+                sc = ov * 10 + cc
+                if best is None or sc < best[0]:
+                    best = (sc, xx, yy, ov)
+        _, xx, yy, ov = best
+        win = im.crop((xx, yy, xx + side, yy + side))
+        T = F - TAGH - 150; win = win.resize((T, T), Image.LANCZOS)
+        px = (F - T) // 2; py = 60
+        sh = Image.new('L', (F, F), 0); ImageDraw.Draw(sh).rounded_rectangle((px, py + 10, px + T, py + T + 10), 36, fill=70)
+        frame.paste((50, 60, 90), mask=sh.filter(ImageFilter.GaussianBlur(16)))
+        mk2 = Image.new('L', (T, T), 0); ImageDraw.Draw(mk2).rounded_rectangle((0, 0, T - 1, T - 1), 36, fill=255)
+        ImageDraw.Draw(frame).rounded_rectangle((px - 8, py - 8, px + T + 8, py + T + 8), 42, fill=(255, 255, 255))
+        frame.paste(win, (px, py), mk2)
+        kw = T / side
+        cover_boxes = []
+        for b in sure:  # أي ملصق باقي داخل النافذة ينغطى
+            bx0, by0, bx1, by1 = max(b[0], xx), max(b[1], yy), min(b[2], xx + side), min(b[3], yy + side)
+            if bx1 > bx0 and by1 > by0:
+                cover_boxes.append((fx + px + (bx0 - xx) * kw, fy + py + (by0 - yy) * kw, fx + px + (bx1 - xx) * kw, fy + py + (by1 - yy) * kw))
     row['mode'] = f"{mode} old={len(old)} holes={len(holes) if mode == 'cut' else '-'}"
     shf = Image.new('L', (S, S), 0); ImageDraw.Draw(shf).rounded_rectangle((fx, fy + 6, fx + F, fy + F + 6), 30, fill=45)
     canvas.paste((30, 40, 70), mask=shf.filter(ImageFilter.GaussianBlur(12)))
@@ -345,10 +381,12 @@ def make(row):
     if cover_boxes:
         cover_boxes = sorted(cover_boxes, key=lambda b: -(b[2] - b[0]) * (b[3] - b[1]))
         tag(canvas, fitbox(cover_boxes[0]), row['name'], row['price'])
-        dd = ImageDraw.Draw(canvas)
-        for b in cover_boxes[1:]:  # أي ملصق قديم ثاني ينغطى بشريط أنيق بنفس الستايل
-            x0, y0, x1, y1 = b[0] - 10, b[1] - 8, b[2] + 10, b[3] + 8
-            dd.rounded_rectangle((x0, y0, x1, y1), min(20, int((y1 - y0) / 2)), fill=(255, 255, 255), outline=YEL, width=3)
+        for b in cover_boxes[1:]:  # أي ملصق قديم ثاني: زجاج مضبب ناعم فوكه
+            x0, y0, x1, y1 = [int(v) for v in (b[0] - 12, b[1] - 10, b[2] + 12, b[3] + 10)]
+            reg = canvas.crop((x0, y0, x1, y1)).filter(ImageFilter.GaussianBlur(14))
+            reg = Image.blend(reg, Image.new('RGB', reg.size, (246, 248, 251)), 0.35)
+            mk3 = Image.new('L', reg.size, 0); ImageDraw.Draw(mk3).rounded_rectangle((0, 0, reg.width - 1, reg.height - 1), 16, fill=255)
+            canvas.paste(reg, (x0, y0), mk3.filter(ImageFilter.GaussianBlur(3)))
     else:
         tag(canvas, (fx + 24, fy + F - 24 - TAGH, fx + F - 24, fy + F - 24), row['name'], row['price'])
     d = ImageDraw.Draw(canvas); fr = font(24, 'SemiBold'); t = 'رقم ' + ard(row['n'])
