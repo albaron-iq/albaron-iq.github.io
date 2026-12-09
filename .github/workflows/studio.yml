@@ -23,8 +23,10 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.u2net
-          key: rembg-models-v1
+          key: rembg-models-v2
       - run: pip install -q pillow numpy scipy "rembg[cpu]"
+      - name: OCR
+        run: sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ara >/dev/null
       - name: font
         run: |
           mkdir -p fonts
@@ -32,6 +34,8 @@ jobs:
       - name: make images
         env:
           STUDIO_MINUTES: '42'
+          U2NET_HOME: /home/runner/.u2net
+          STUDIO_SEG: birefnet-general-lite
         run: python scripts/studio.py | tee studio.log | grep -v -E '^[0-9]+ ' | tail -20
       - name: commit
         run: |
