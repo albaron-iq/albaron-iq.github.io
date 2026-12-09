@@ -75,8 +75,10 @@
   // ===== الصور =====
   let NOP = new Set(), OLDP = new Set();
   const masked = (x) => OLDP.has(String(x)) && NOP.has(String(x));
-  const IMG = (x, size) => { const m = masked(x); return (size === 'big' ? (m ? 'nop/' : 'img/') : size === 'mid' ? (m ? 'nopt/' : 'thumb/') : (m ? 'tinyn/' : 'tiny/')) + x + '.jpg'; };
-  const img = (x, size, w, h) => `<img src="${IMG(x, size)}" alt="" loading="lazy" decoding="async"${w ? ` width="${w}" height="${h}"` : ''} onerror="var s=this.dataset.s|0;this.dataset.s=s+1;if(s==0)this.src='${IMG(x, 'mid')}';else if(s==1)this.src='${IMG(x, 'big')}';else this.style.visibility='hidden'">`;
+  let STUDIO = new Set();
+  const IMG0 = (x, size) => { const m = masked(x); return (size === 'big' ? (m ? 'nop/' : 'img/') : size === 'mid' ? (m ? 'nopt/' : 'thumb/') : (m ? 'tinyn/' : 'tiny/')) + x + '.jpg'; };
+  const IMG = (x, size) => STUDIO.has(String(x)) ? (size === 'big' ? 'studio/' : 'studio_t/') + x + '.jpg' : IMG0(x, size);
+  const img = (x, size, w, h) => `<img src="${IMG(x, size)}" alt="" loading="lazy" decoding="async"${w ? ` width="${w}" height="${h}"` : ''} onerror="var s=this.dataset.s|0;this.dataset.s=s+1;if(s==0)this.src='${IMG0(x, 'tiny')}';else if(s==1)this.src='${IMG0(x, 'mid')}';else this.style.visibility='hidden'">`;
 
   // ===== البيانات =====
   const ASOF = Date.UTC(2026, 11, 5, 5, 48), AID = 122186213, APD = 130, OLD_DAYS = 60;
@@ -111,6 +113,7 @@
     const [items, edits, dj, nop, sheet, ...parts] = await Promise.all([get('data/items.json'), get('data/edits.json').catch(() => ({})), get('data/dups.json').catch(() => ({})), get('data/nop.json').catch(() => []), sheetP,
       ...Array.from({ length: PARTS }, (_, i) => get(`data/parts/part_${String(i + 1).padStart(2, '0')}.json`).catch(() => []))]);
     dups = dj; NOP = new Set(nop.map(String));
+    STUDIO = new Set(Object.keys(await fetch('data/studio.json?t=' + Math.floor(Date.now() / 6e5)).then((r) => r.json()).catch(() => ({}))));
     fetch('data/voice.json?t=' + Date.now()).then((r) => r.json()).then((j) => { VOICE = j || {}; }).catch(() => {});
     const pid = {}; items.forEach((it) => { pid[it.n] = it.pid; });
     if (sheet) {
@@ -197,7 +200,7 @@
   const ctrl = (p) => !p.available ? `<a class="addb ask" href="https://wa.me/${WA}?text=${encodeURIComponent('السلام عليكم، متى ترجع ' + p.name + ' (رقم ' + p.id + ')؟')}" target="_blank" rel="noopener">اسأل عنها</a>`
     : cart[p.id] ? `<span class="step"><button data-inc="${p.id}" aria-label="زيد">${ico(I.plus, 2)}</button><span>${arD(cart[p.id])} بالسلة</span><button data-dec="${p.id}" aria-label="نقّص">${ico(I.minus, 2)}</button></span>`
     : `<button class="addb" data-add="${p.id}">${ico(I.plus, 2.2)}أضف للسلة</button>`;
-  const card = (p) => `<article class="card${p.available ? '' : ' oos'}" data-card="${p.id}">
+  const card = (p) => `<article class="card${p.available ? '' : ' oos'}${STUDIO.has(p.pid) ? ' st' : ''}" data-card="${p.id}">
     <button class="ph" data-open="${p.id}" aria-label="${esc(p.name)}">${img(p.pid, 'tiny', 360, 360)}${p.available ? (p.offer ? '<span class="tag off">عرض</span>' : '') : '<span class="tag out">نفد</span>'}</button>
     <div class="tx"><span class="ct">${esc(SHORT[p.category] || p.category)} · رقم ${arD(p.id)}</span><button class="nm" data-open="${p.id}">${esc(p.name)}</button>${priceTag(p)}<div class="bot">${ctrl(p)}</div></div></article>`;
 
@@ -457,6 +460,10 @@
   $('clr').onclick = () => { $('q').value = ''; setQ(''); $('q').focus(); };
   $('mic').onclick = listen;
   $('sort').onchange = (e) => { S.sort = e.target.value; S.shown = PAGE; render(); };
+  const VIEW_I = { grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>', list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>' };
+  const setView = (v) => { $('grid').classList.toggle('list', v === 'list'); $('view').innerHTML = VIEW_I[v]; $('view').setAttribute('aria-label', v === 'list' ? 'عرض بالصور' : 'عرض كقائمة'); st('albaron_view', v); };
+  setView(st('albaron_view') === 'list' ? 'list' : 'grid');
+  $('view').onclick = () => setView($('grid').classList.contains('list') ? 'grid' : 'list');
   $('cartbar').onclick = openCart; $('cartTop').onclick = openCart;
   addEventListener('scroll', () => { $('head').classList.toggle('sc', scrollY > 8); }, { passive: true });
   $('waPhoto').href = `https://wa.me/${WA}?text=${encodeURIComponent('السلام عليكم، رح ادزلكم صورة القطعة اللي احتاجها')}`;
