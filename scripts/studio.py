@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scipy import ndimage
 
-VER = 10
+VER = 11
 S = 900
 BG = (243, 245, 248)
 NAVY = (14, 47, 99); YEL = (255, 196, 0); MUT = (107, 115, 133); LINE = (226, 230, 236)
@@ -91,10 +91,13 @@ def sticker_mask(rgb):
     dark = mx < 70
     light = (mn > 170)
     found = []
-    for base, ink, pri in ((dark, light | ((mx > 150) & (mx - mn > 80)), 0), (light & (mx - mn < 40), dark, 1)):
+    ko = max(7, int(0.012 * H))
+    passes = ((dark, light | ((mx > 150) & (mx - mn > 80)), 0, 5), (light & (mx - mn < 40), dark, 1, 5),
+              ((mn > 225) & (mx - mn < 30), mx < 90, 1, ko))  # ملصق أبيض نظيف فوك صورة مزدحمة
+    for base, ink, pri, op in passes:
         m = ndimage.binary_closing(base, structure=np.ones((3, 3)))
         m = ndimage.binary_fill_holes(m)
-        m = ndimage.binary_opening(m, structure=np.ones((5, 5)))
+        m = ndimage.binary_opening(m, structure=np.ones((op, op)))
         lab, n = ndimage.label(m)
         for i, sl in enumerate(ndimage.find_objects(lab)):
             ys, xs = sl; h = ys.stop - ys.start; w = xs.stop - xs.start
@@ -107,7 +110,8 @@ def sticker_mask(rgb):
             if 0.06 < t < 0.5:
                 found.append((pri, -w * h, (xs.start, ys.start, xs.stop, ys.stop)))
     found.sort()
-    return [(f[2], f[0] == 0) for f in found if f[0] == found[0][0]] if found else []
+    found.sort()
+    return [(f[2], f[0] == 0) for f in found]
 
 
 def boxes(mask):
@@ -234,7 +238,9 @@ def text_boxes(im):
             for j in range(i + 1, len(bx)):
                 A, B = bx[i], bx[j]
                 gx = max(0, max(A[0], B[0]) - min(A[2], B[2])); gy = max(0, max(A[1], B[1]) - min(A[3], B[3]))
-                if gx < 0.06 * H and gy < 0.035 * H:
+                yov = min(A[3], B[3]) - max(A[1], B[1])
+                same_line = yov > 0.5 * min(A[3] - A[1], B[3] - B[1])
+                if (gx < 0.06 * H and gy < 0.035 * H) or (same_line and gx < 0.35 * small.width):
                     bx[i] = [min(A[0], B[0]), min(A[1], B[1]), max(A[2], B[2]), max(A[3], B[3]), tuple(p or q for p, q in zip(A[4], B[4]))]; bx.pop(j); merged = True; break
             if merged:
                 break
@@ -297,7 +303,13 @@ def make(row):
         a = np.asarray(Image.fromarray(a).resize((W, H)))
         m = a > 128; cover = m.mean()
         edges = sum(x.mean() > 0.45 for x in (m[0], m[-1], m[:, 0], m[:, -1]))
-        if 0.02 < cover < 0.88 and edges < 3:
+        # إذا اللي انقص هو شريط الإعلان نفسه مو القطعة، نخليها صورة كاملة
+        txt = np.zeros_like(m)
+        for b in sure:
+            bw_, bh_ = b[2] - b[0], b[3] - b[1]
+            txt[max(0, b[1] - bh_ // 4):b[3] + bh_ // 4, max(0, b[0] - bw_ // 10):b[2] + bw_ // 10] = True
+        textish = (m & txt).sum() / max(1, m.sum())
+        if 0.02 < cover < 0.88 and edges < 3 and textish < 0.6:
             mode = 'cut'
     canvas = Image.new('RGB', (S, S), BG); fx = fy = 36
     frame = backdrop(F, F); holes = []
@@ -344,8 +356,13 @@ def make(row):
         lab, n = ndimage.label(a > 128)
         if n > 1:
             ar = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1)); keep = np.zeros(n + 1, bool)
+            near = np.zeros_like(a, dtype=bool)
+            for b in old:  # بقايا حروف قريبة من الملصق القديم
+                bw_, bh_ = b[2] - b[0], b[3] - b[1]
+                near[max(0, b[1] - 2 * bh_):b[3] + 2 * bh_, max(0, b[0] - bw_ // 2):b[2] + bw_ // 2] = True
             for i, v in enumerate(ar):
-                keep[i + 1] = v >= 0.03 * ar.max()
+                comp_near = near[lab == i + 1].mean() > 0.6
+                keep[i + 1] = v >= (0.12 if comp_near else 0.03) * ar.max()
             a = np.where(keep[lab] | (lab == 0), a, 0).astype(np.uint8)
         al = Image.fromarray(a); bb = al.point(lambda v: 255 if v > 128 else 0).getbbox()
         if bb is None or (a > 128).mean() < 0.03:
