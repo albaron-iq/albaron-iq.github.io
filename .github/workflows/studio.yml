@@ -4,7 +4,7 @@ name: studio
 on:
   push:
     branches: [main]
-    paths: ['scripts/studio.py', 'scripts/studio12.py', '.github/workflows/studio.yml']
+    paths: ['scripts/studio.py', 'scripts/studio12.py', 'scripts/studio13.py', '.github/workflows/studio.yml']
   workflow_dispatch:
   schedule:
     - cron: '41 */6 * * *'
@@ -29,7 +29,7 @@ jobs:
         with:
           path: ~/.u2net
           key: rembg-models-v2
-      - run: pip install -q pillow numpy scipy opencv-python-headless
+      - run: pip install -q pillow numpy scipy opencv-python-headless "rembg[cpu]"
       - name: OCR
         run: sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ara >/dev/null
       - name: font
@@ -40,12 +40,12 @@ jobs:
         env:
           STUDIO_MINUTES: '45'
           U2NET_HOME: /home/runner/.u2net
-          STUDIO_SEG: birefnet-general-lite
+          STUDIO_SEG: isnet-general-use
           SHARD: ${{ matrix.shard }}
           SHARDS: '12'
         run: |
           rm -f studio_left.txt
-          python scripts/studio12.py | tee studio.log | grep -v -E '^[0-9]+ ' | tail -20
+          python scripts/studio13.py | tee studio.log | grep -v -E '^[0-9]+ ' | tail -20
           mkdir -p out/studio out/studio_t out/data
           python - <<'PY'
           import json, shutil, os
@@ -78,7 +78,7 @@ jobs:
       - name: merge + commit
         run: |
           ls data/studio_shard_*.json 2>/dev/null | wc -l
-          STUDIO_MERGE=1 python3 scripts/studio12.py
+          STUDIO_MERGE=1 python3 scripts/studio13.py
           git config user.name "albaron-bot"
           git config user.email "albaron-bot@users.noreply.github.com"
           git add -A studio studio_t data/studio.json
