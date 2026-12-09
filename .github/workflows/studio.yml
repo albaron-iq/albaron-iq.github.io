@@ -1,5 +1,6 @@
 name: studio
 # صور المتجر الموحدة (studio/): خلفية موحدة + ملصق جديد بالاسم والسعر
+# ١٢ عامل يشتغلون سوا، كل واحد على جزء من الصور، وبالأخير تندمج النتائج
 on:
   push:
     branches: [main]
@@ -12,9 +13,13 @@ permissions:
   actions: write
 concurrency: studio
 jobs:
-  studio:
+  make:
     timeout-minutes: 58
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,21 +38,56 @@ jobs:
           curl -sL -o fonts/Cairo.ttf "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bslnt,wght%5D.ttf"
       - name: make images
         env:
-          STUDIO_MINUTES: '42'
+          STUDIO_MINUTES: '45'
           U2NET_HOME: /home/runner/.u2net
           STUDIO_SEG: birefnet-general-lite
-        run: python scripts/studio.py | tee studio.log | grep -v -E '^[0-9]+ ' | tail -20
-      - name: commit
+          SHARD: ${{ matrix.shard }}
+          SHARDS: '12'
         run: |
+          rm -f studio_left.txt
+          python scripts/studio.py | tee studio.log | grep -v -E '^[0-9]+ ' | tail -20
+          mkdir -p out/studio out/studio_t out/data
+          python - <<'PY'
+          import json, shutil, os
+          f = 'data/studio_shard_${{ matrix.shard }}.json'
+          m = json.load(open(f)) if os.path.exists(f) else {}
+          for p in m:
+              shutil.copy(f'studio/{p}.jpg', f'out/studio/{p}.jpg'); shutil.copy(f'studio_t/{p}.jpg', f'out/studio_t/{p}.jpg')
+          if os.path.exists(f): shutil.copy(f, 'out/' + f)
+          if os.path.exists('studio_left.txt'): shutil.copy('studio_left.txt', 'out/data/left_${{ matrix.shard }}.txt')
+          print('shard files', len(m))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: out/
+          if-no-files-found: ignore
+          retention-days: 2
+  collect:
+    needs: make
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow numpy scipy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          merge-multiple: true
+          path: .
+      - name: merge + commit
+        run: |
+          ls data/studio_shard_*.json 2>/dev/null | wc -l
+          STUDIO_MERGE=1 python3 scripts/studio.py
           git config user.name "albaron-bot"
           git config user.email "albaron-bot@users.noreply.github.com"
           git add -A studio studio_t data/studio.json
           if ! git diff --cached --quiet; then git commit -q -m "صور المتجر الموحدة" && git pull --rebase -q && git push -q; fi
-      - name: next batch + pages
+      - name: next round + pages
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/pages/builds" >/dev/null || true
-          if grep -q "time budget reached" studio.log; then
+          if ls data/left_*.txt >/dev/null 2>&1; then
             curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/actions/workflows/studio.yml/dispatches" -d '{"ref":"main"}'
           fi

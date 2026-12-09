@@ -422,17 +422,33 @@ def make(row):
 
 def main():
     os.makedirs('studio', exist_ok=True); os.makedirs('studio_t', exist_ok=True)
+    if os.environ.get('STUDIO_MERGE'):  # دمج نتائج العمّال المتوازين
+        man = json.load(open('data/studio.json')) if os.path.exists('data/studio.json') else {}
+        for f in glob.glob('data/studio_shard_*.json'):
+            man.update(json.load(open(f))); os.remove(f)
+        json.dump(man, open('data/studio.json', 'w')); print('merged', len(man)); return
+    shard, shards = int(os.environ.get('SHARD', '0')), int(os.environ.get('SHARDS', '1'))
     man = json.load(open('data/studio.json')) if os.path.exists('data/studio.json') else {}
     rows = load_rows()
     if ONLY:
         rows = [r for r in rows if r['n'] in ONLY or r['pid'] in ONLY]
-    todo = []
+    todo = []; seen = set()
     for r in rows:
         h = hashlib.md5(f"{VER}|{r['name']}|{r['price']}|{r['n']}".encode()).hexdigest()[:10]
+        if r['pid'] in seen:
+            continue
+        seen.add(r['pid'])
         if man.get(r['pid']) != h or not os.path.exists(f"studio/{r['pid']}.jpg"):
             if os.path.exists(f"img/{r['pid']}.jpg"):
                 todo.append((r, h))
-    print('studio todo', len(todo)); t0 = time.time(); done = 0
+    todo = todo[shard::shards]
+    mine = {}; out_man = f'data/studio_shard_{shard}.json' if shards > 1 else 'data/studio.json'
+    def save():
+        if shards > 1:
+            json.dump(mine, open(out_man, 'w'))
+        else:
+            man.update(mine); json.dump(man, open(out_man, 'w'))
+    print('studio todo', len(todo), 'shard', shard, '/', shards); t0 = time.time(); done = 0
     for r, h in todo[:LIMIT]:
         if time.time() - t0 > BUDGET:
             print('time budget reached'); break
@@ -443,13 +459,14 @@ def main():
         out.save(f"studio/{r['pid']}.jpg", 'JPEG', quality=84, optimize=True, progressive=True)
         t = out.resize((450, 450), Image.LANCZOS)
         t.save(f"studio_t/{r['pid']}.jpg", 'JPEG', quality=80, optimize=True, progressive=True)
-        man[r['pid']] = h; done += 1
+        mine[r['pid']] = h; done += 1
         print(r['n'], r.get('mode'), flush=True)
-        if done % 50 == 0:
-            print('done', done, int(time.time() - t0), flush=True)
-            json.dump(man, open('data/studio.json', 'w'))
-    json.dump(man, open('data/studio.json', 'w'))
+        if done % 25 == 0:
+            print('done', done, int(time.time() - t0), flush=True); save()
+    save()
     print('studio done', done, 'left', len(todo) - done)
+    if len(todo) - done > 0:
+        open('studio_left.txt', 'w').write(str(len(todo) - done))
 
 
 if __name__ == '__main__':
