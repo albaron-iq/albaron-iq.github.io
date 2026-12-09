@@ -7,10 +7,13 @@
 <meta name="referrer" content="no-referrer">
 <title>لوحة البارون</title>
 <meta name="theme-color" content="#0F0E0C">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="admin.webmanifest">
+<link rel="icon" href="admin-icon-192.png">
+<link rel="apple-touch-icon" href="admin-icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="لوحة البارون">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -164,6 +167,15 @@ main{max-width:1100px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-ins
 .login .btn{background:var(--gold);color:var(--onyx);width:100%}
 .login .err{color:#F0B4A6;font-size:14px;min-height:20px}
 
+.inst{display:flex;align-items:center;gap:8px;justify-content:center;height:48px;border-radius:12px;border:1px solid #3A352C;color:#E6CF97;font-weight:500;width:100%}
+.inst svg{width:20px;height:20px}
+.top .who button.ins{border-color:rgba(201,164,92,.5);color:#E6CF97}
+.ios{position:fixed;inset:0;z-index:70;background:rgba(15,14,12,.6);display:flex;align-items:flex-end;justify-content:center}
+.ios .card2{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:24px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.ios b{font-size:18px;font-weight:600}
+.ios .btn{flex:none;width:100%}
+.ios ol{margin:0;padding-inline-start:24px;list-style:arabic-indic;display:flex;flex-direction:column;gap:12px;font-size:16px}
+.ios ol svg{width:20px;height:20px;vertical-align:-4px;color:#0A6CFF}
 .toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));inset-inline:16px;margin:0 auto;max-width:360px;background:var(--onyx);color:#F3EEE4;border-radius:12px;padding:12px 16px;text-align:center;font-weight:500;z-index:60;opacity:0;transform:translateY(8px);transition:opacity .2s ease-out,transform .2s ease-out;pointer-events:none}
 .toast.on{opacity:1;transform:none}
 .toast.bad{background:var(--bad)}
@@ -179,6 +191,7 @@ main{max-width:1100px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-ins
     <label>الرمز<input id="lPin" class="pin num" required inputmode="numeric" maxlength="8" type="password"></label>
     <div class="err" id="lErr"></div>
     <button class="btn" type="submit" id="lBtn">دخول</button>
+    <button class="inst" type="button" data-install hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>ثبّت اللوحة على الموبايل</button>
   </form>
 </div>
 
@@ -186,7 +199,7 @@ main{max-width:1100px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-ins
   <header class="top">
     <img src="icon-192.png" alt="">
     <div><b>لوحة البارون</b><small id="sync">جاري التحميل…</small></div>
-    <div class="who"><span id="whoName"></span><button id="logout">خروج</button></div>
+    <div class="who"><button class="ins" data-install hidden>تثبيت</button><span id="whoName"></span><button id="logout">خروج</button></div>
   </header>
 
   <nav class="tabs" role="tablist">
@@ -249,6 +262,7 @@ main{max-width:1100px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-ins
   </div>
 </div>
 
+<div class="ios" id="ios" hidden><div class="card2"><b>ثبّت اللوحة على الآيفون</b><ol><li>اضغط زر المشاركة <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg> جوه بسفاري</li><li>اختار «إضافة إلى الشاشة الرئيسية»</li><li>اضغط «إضافة»، وتطلع أيقونة «لوحة البارون» ويا باقي التطبيقات</li></ol><button class="btn main" id="iosOk">تمام</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="config.js?v=29"></script>
@@ -497,6 +511,23 @@ main{max-width:1100px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-ins
     $('whoName').textContent = ME.name;
     load().catch(() => { $('sync').textContent = 'ما گدرنا نحمّل، حدّث الصفحة'; });
   }
+  // ===== التثبيت كتطبيق =====
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let deferred = null;
+  const showInst = (on) => document.querySelectorAll('[data-install]').forEach((b) => { b.hidden = !on; });
+  if (!standalone && isIOS) showInst(true);
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; if (!standalone) showInst(true); });
+  window.addEventListener('appinstalled', () => { deferred = null; showInst(false); toast('انضافت اللوحة للشاشة الرئيسية'); });
+  document.addEventListener('click', async (e) => {
+    if (!e.target.closest('[data-install]')) return;
+    if (deferred) { deferred.prompt(); const r = await deferred.userChoice; if (r.outcome === 'accepted') showInst(false); deferred = null; }
+    else $('ios').hidden = false;
+  });
+  $('iosOk').onclick = () => { $('ios').hidden = true; };
+  $('ios').onclick = (e) => { if (e.target === $('ios')) $('ios').hidden = true; };
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
   if (ME && (ME.pin || !API)) start(); else $('login').hidden = false;
 })();
 </script>
