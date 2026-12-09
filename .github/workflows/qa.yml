@@ -1,0 +1,34 @@
+name: qa
+# فحص كل صور المتجر بعد ما تخلص صور المتجر الموحدة: يطلع data/qa.json وتنعرض بـ qa.html
+on:
+  workflow_run:
+    workflows: [studio]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: qa
+jobs:
+  scan:
+    timeout-minutes: 50
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pillow numpy scipy opencv-python-headless
+      - name: OCR
+        run: sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ara >/dev/null
+      - name: scan
+        env:
+          OMP_THREAD_LIMIT: '1'
+        run: python scripts/qa.py
+      - name: commit
+        run: |
+          git config user.name "albaron-bot"
+          git config user.email "albaron-bot@users.noreply.github.com"
+          git add data/qa.json
+          if ! git diff --cached --quiet; then git commit -q -m "فحص صور المتجر" && git pull --rebase -q && git push -q; fi
