@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scipy import ndimage
 
-VER = 8
+VER = 9
 S = 900
 BG = (243, 245, 248)
 NAVY = (14, 47, 99); YEL = (255, 196, 0); MUT = (107, 115, 133); LINE = (226, 230, 236)
@@ -315,7 +315,21 @@ def make(row):
                                 a[lab == i_] = 0
             elif any(not (s_[2] < x0 or s_[0] > x1 or s_[3] < y0 or s_[1] > y1) for s_ in sure):
                 ex, ey = int((x1 - x0) * 0.12), int((y1 - y0) * 0.2)  # نغطي حتى إطار الملصق مو بس الكتابة
-                holes.append((max(0, x0 - ex), max(0, y0 - ey), min(W, x1 + ex), min(H, y1 + ey)))  # ملصق سعر فوك القطعة: ينغطى بالملصق الجديد
+                hb = [max(0, x0 - ex), max(0, y0 - ey), min(W, x1 + ex), min(H, y1 + ey)]
+                # إذا الكتابة على شريط إعلان ملوّن قوي (أحمر/أصفر...)، نغطي الشريط كله
+                bw, bh = x1 - x0, y1 - y0
+                X0, Y0, X1, Y1 = max(0, x0 - bw), max(0, y0 - bh), min(W, x1 + bw), min(H, y1 + bh)
+                sub = rgb[Y0:Y1, X0:X1].astype(int); satm = (sub.max(2) - sub.min(2)) > 110
+                inner = satm[y0 - Y0:y1 - Y0, x0 - X0:x1 - X0].mean()
+                if inner > 0.25:
+                    lab, n = ndimage.label(ndimage.binary_closing(satm, iterations=3))
+                    ids = set(np.unique(lab[y0 - Y0:y1 - Y0, x0 - X0:x1 - X0])) - {0}
+                    reg = np.isin(lab, list(ids)); ys_, xs_ = np.nonzero(reg)
+                    if len(xs_):
+                        gx0, gy0, gx1, gy1 = X0 + xs_.min(), Y0 + ys_.min(), X0 + xs_.max() + 1, Y0 + ys_.max() + 1
+                        if (gx1 - gx0) < 2.6 * bw and (gy1 - gy0) < 3.2 * bh:
+                            hb = [min(hb[0], gx0 - 6), min(hb[1], gy0 - 6), max(hb[2], gx1 + 6), max(hb[3], gy1 + 6)]
+                holes.append(tuple(hb))  # ملصق سعر فوك القطعة: ينغطى بالملصق الجديد
             # غير هيچ = كتابة مطبوعة على العلبة، تبقى
         # نشيل القطع الصغيرة المتبقية من الملصقات
         lab, n = ndimage.label(a > 128)
