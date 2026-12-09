@@ -27,11 +27,12 @@ jobs:
         run: rm -rf clean
       - run: python scripts/build.py
       - run: python scripts/tts.py
+      - run: python scripts/tiny.py
       - name: commit
         run: |
           git config user.name "albaron-bot"
           git config user.email "albaron-bot@users.noreply.github.com"
-          git add -A thumb p audio nop nopt data/thumb_orig.json data/nop.json data/nop_done.json
+          git add -A thumb tiny tinyn p audio nop nopt data/thumb_orig.json data/nop.json data/nop_done.json
           if ! git diff --cached --quiet; then git commit -m "صور مصغرة وصفحات وأصوات القطع" && git pull --rebase -q && git push; fi
       - name: rebuild pages
         env:
