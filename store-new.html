@@ -20,7 +20,7 @@
  {"@type":"AutoPartsStore","@id":"https://albaron-iq.github.io/#store","name":"وكالة البارون","alternateName":["Al-Baron","البارون لقطع الغيار"],
   "description":"بيع جملة لقطع غيار السيارات الكورية واليابانية والأمريكية","url":"https://albaron-iq.github.io/","image":"https://albaron-iq.github.io/og.jpg","logo":"https://albaron-iq.github.io/icon-512.png",
   "telephone":"+9647710000852","priceRange":"IQD",
-  "address":{"@type":"PostalAddress","streetAddress":"شارع الجنابير قرب الكنيسة، السنك","addressLocality":"بغداد","addressCountry":"IQ"},
+  "address":{"@type":"PostalAddress","streetAddress":"شارع الجنابر قرب الكنيسة، محل علي ومروان، السنك","addressLocality":"بغداد","addressCountry":"IQ"},
   "openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"06:00","closes":"17:00"}],
   "areaServed":{"@type":"Country","name":"العراق"},
   "paymentAccepted":"نقداً عند الاستلام، ماستر كارد",
@@ -506,6 +506,169 @@ body{background:var(--bg)}
 .xv-cap{position:absolute;bottom:10px;inset-inline:16px;text-align:center;font-size:13px;color:#C9D3E6;margin:0}
 @media(min-width:880px){.xv-cap{bottom:auto;top:12px}}
 @media (prefers-reduced-motion:reduce){.js-motion .rv{opacity:1;transform:none}.hero .pics{transform:none!important}}
+
+/* ===== النسخة الثانية: تصميم أقوى + حركة واضحة بكل الصفحة ===== */
+.sprog{position:absolute;inset-inline:0;bottom:0;height:3px;background:var(--y);transform-origin:100% 50%;transform:scaleX(0);pointer-events:none;z-index:2}
+
+/* البانر الغامق */
+.hero.v2{background:linear-gradient(150deg,#0A2450 0%,#0E2F63 55%,#163F7C 100%);color:#fff;border-radius:16px;min-height:0}
+.hero.v2::before{background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 70% 30%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse 80% 70% at 70% 30%,#000 10%,transparent 75%);animation:gridmove 10s linear infinite}
+@keyframes gridmove{to{background-position:34px 34px,34px 34px}}
+.hero .glow{position:absolute;z-index:0;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,0,.38),rgba(255,196,0,0) 65%);top:-160px;right:-120px;pointer-events:none;animation:drift 13s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-220px,200px) scale(1.25)}}
+.hero.v2 .tx{gap:14px}
+.hero.v2 h1{color:#fff}
+.hero.v2 h1 em{background:var(--y);color:#0A2450}
+.hero.v2 p{color:#C9D3E6}
+.hero.v2 .eyebrow{background:rgba(255,255,255,.08);color:var(--y);border:1px solid rgba(255,196,0,.35)}
+.hero.v2 .eyebrow i{background:var(--y);animation:ping 1.8s ease-out infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,196,0,.7)}80%,100%{box-shadow:0 0 0 10px rgba(255,196,0,0)}}
+.hero.v2 .btn.olive{background:var(--y);color:#0A2450;box-shadow:0 10px 26px rgba(255,196,0,.3);position:relative;overflow:hidden}
+.hero.v2 .btn.olive::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%);transform:translateX(130%);animation:shine 3.6s ease-in-out infinite 1.5s}
+@keyframes shine{0%,60%{transform:translateX(130%)}100%{transform:translateX(-130%)}}
+.hero.v2 .btn.light{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.hero.v2 .stats b{color:var(--y)}
+.hero.v2 .stats small{color:#C9D3E6}
+.hero.v2 .proof{color:#C9D3E6}.hero.v2 .proof b{color:#fff}
+.hero.v2 .proof .faces img{border-color:#0E2F63}
+.hero.v2 .disc{background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 70%)}
+.hero.v2 .pics img{box-shadow:0 22px 50px rgba(0,0,0,.4);border:3px solid rgba(255,255,255,.9)}
+.rot{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;color:#fff}
+.rw{position:relative;display:inline-block;height:1.6em;min-width:7em;overflow:hidden}
+.rw b{position:absolute;inset-inline-start:0;top:0;line-height:1.6em;color:var(--y);white-space:nowrap;transform:translateY(105%);opacity:0;transition:transform .55s var(--e-out),opacity .45s}
+.rw b.on{transform:none;opacity:1}
+.rw b.out{transform:translateY(-105%);opacity:0}
+/* ختم "جملة" ويه حلقة كتابة تدور */
+.hero.v2 .seal{width:92px;height:92px;background:var(--y);color:#0A2450;overflow:visible;box-shadow:0 10px 30px rgba(255,196,0,.35);top:22px;inset-inline-start:22px}
+.hero.v2 .seal b{color:#0A2450}
+.seal .ring{position:absolute;inset:-16px;width:calc(100% + 32px);height:calc(100% + 32px);animation:spin 16s linear infinite;fill:#fff;font-size:10.5px;font-weight:700}
+@keyframes spin{to{transform:rotate(-360deg)}}
+/* دخول البانر */
+.js-motion .hero .w{display:inline-block;opacity:0;transform:translateY(.7em) rotate(6deg);animation:wIn .8s var(--e-out) forwards;animation-delay:calc(.09s * var(--d,0) + .15s)}
+@keyframes wIn{to{opacity:1;transform:none}}
+.js-motion .hero .tx>:not(h1){opacity:0;animation:fadeUp .7s var(--e-out) forwards}
+.js-motion .hero .tx>:nth-child(1){animation-delay:.05s}
+.js-motion .hero .tx>:nth-child(3){animation-delay:.6s}
+.js-motion .hero .tx>:nth-child(4){animation-delay:.7s}
+.js-motion .hero .tx>:nth-child(5){animation-delay:.8s}
+.js-motion .hero .tx>:nth-child(6){animation-delay:.9s}
+.js-motion .hero .tx>:nth-child(7){animation-delay:1s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.js-motion .hero .seal{animation:popIn .8s var(--e-pop) .9s both}
+@keyframes popIn{from{opacity:0;scale:.3}to{opacity:1;scale:1}}
+.js-motion .hero .pics img{animation:picIn .9s var(--e-pop) both,float 5s ease-in-out infinite alternate}
+.js-motion .hero .pics img:nth-child(1){animation-delay:.35s,1.2s}
+.js-motion .hero .pics img:nth-child(2){animation-delay:.2s,0s}
+.js-motion .hero .pics img:nth-child(3){animation-delay:.5s,2.2s}
+@keyframes picIn{from{opacity:0;scale:.5}to{opacity:1;scale:1}}
+@keyframes float{from{translate:0 0}to{translate:0 -14px}}
+
+/* شريط الأقسام المتحرك (مثل شريط التحذير) */
+html,body{overflow-x:clip}
+.tape{position:relative;height:92px;margin:10px calc(50% - 50vw) 0;overflow:hidden;pointer-events:none}
+.tape .s{position:absolute;left:-60px;right:-60px;top:50%;height:44px;display:flex;align-items:center;overflow:hidden;direction:ltr}
+.tape .s1{background:var(--y);color:#0A2450;transform:translateY(-50%) rotate(-3deg);z-index:2;box-shadow:0 8px 20px rgba(10,36,80,.18)}
+.tape .s2{background:#0A2450;color:#fff;transform:translateY(-50%) rotate(2.5deg)}
+.tape .trk{display:flex;flex-shrink:0;animation:mq 40s linear infinite}
+.tape .s2 .trk{animation-direction:reverse;animation-duration:48s}
+.tape .trk>div{display:flex;flex-shrink:0}
+.tape span{direction:rtl;font-weight:800;font-size:17px;white-space:nowrap;display:inline-flex;align-items:center;gap:16px;padding-inline-end:16px}
+.tape span::after{content:"";width:8px;height:8px;background:currentColor;transform:rotate(45deg);opacity:.55}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* مزايا الطلب: بطاقات مرتبة بدل الشريط المقصوص */
+.trust{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:none;border:0;overflow:visible;margin-top:6px}
+@media(min-width:880px){.trust{grid-template-columns:repeat(4,1fr);gap:12px}}
+.trust div{background:#fff;border:1px solid var(--line)!important;border-radius:12px;padding:12px;align-items:center}
+.trust small{display:block}
+.trust i{background:#0E2F63;color:var(--y);width:40px;height:40px}
+.js-motion .trust.rv i{scale:0;transition:scale .6s var(--e-pop)}
+.js-motion .trust.rv.in i{scale:1}
+.js-motion .trust.rv div:nth-child(2) i{transition-delay:.12s}
+.js-motion .trust.rv div:nth-child(3) i{transition-delay:.24s}
+.js-motion .trust.rv div:nth-child(4) i{transition-delay:.36s}
+.trust div:nth-child(1) i svg{animation:truck 1.4s ease-in-out infinite}
+@keyframes truck{50%{translate:-3px -1px}}
+.trust div:nth-child(4) i svg path{transform-origin:12px 12px;animation:spin 6s linear infinite}
+
+/* عناوين الأقسام بأرقام كبيرة */
+main .wrap{counter-reset:sec}
+.sh{counter-increment:sec}
+.sh>div:first-child{position:relative;padding-inline-start:78px;min-height:52px}
+.sh>div:first-child::before{content:counter(sec,decimal-leading-zero);position:absolute;inset-inline-start:0;bottom:-2px;font-size:50px;font-weight:800;line-height:1;color:transparent;-webkit-text-stroke:1.5px #0E2F63;opacity:.3}
+.js-motion .sh.rv h2::after{width:0;transition:width .8s var(--e-out) .25s}
+.js-motion .sh.rv.in h2::after{width:48px}
+.js-motion .sh.rv>div:first-child::before{opacity:0;translate:20px 0;transition:opacity .6s,translate .8s var(--e-out)}
+.js-motion .sh.rv.in>div:first-child::before{opacity:.3;translate:0 0}
+
+/* الأقسام والسيارات تطلع بالتتابع */
+.js-motion .cats .cat.rv,.js-motion .cars .car.rv{opacity:0;transform:translateY(18px) scale(.85);transition:opacity .5s var(--e-out),transform .6s var(--e-pop);transition-delay:calc(var(--i,0) * 50ms)}
+.js-motion .cats .cat.rv.in,.js-motion .cars .car.rv.in{opacity:1;transform:none}
+.cat i{transition:transform .3s var(--e-pop),border-color .2s,box-shadow .2s}
+@media(hover:hover){.cat:hover i{transform:translateY(-4px) rotate(-3deg);box-shadow:0 10px 20px rgba(14,47,99,.15)}}
+.cat[aria-pressed=true] i{box-shadow:0 0 0 4px rgba(255,196,0,.3)}
+
+/* بطاقات القطع: دخول أوضح */
+.js-motion .grid .card.rv{opacity:0;transform:translateY(46px) scale(.93);transition:opacity .6s var(--e-out),transform .8s var(--e-out),box-shadow .25s,border-color .2s;transition-delay:calc(var(--i,0) * 70ms)}
+.js-motion .grid .card.rv.in{opacity:1;transform:none}
+.js-motion .grid .card.rv.done{transition-delay:0s}
+.js-motion .grid .card.rv .ph img{scale:1.18;transition:scale 1.1s var(--e-out),transform .5s var(--e-out)}
+.js-motion .grid .card.rv.in .ph img{scale:1}
+@media(hover:hover){.js-motion .grid .card.rv.in:hover{transform:translateY(-5px)}}
+.card .pr{transition:color .2s}
+.addb:not(.ask){position:relative;overflow:hidden}
+.addb:not(.ask)::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.65) 50%,transparent 65%);transform:translateX(130%);animation:shine 6s ease-in-out infinite;animation-delay:calc(var(--i,0) * .4s + 2s)}
+.fly{position:fixed;z-index:100;border-radius:12px;object-fit:cover;pointer-events:none;box-shadow:0 14px 34px rgba(10,36,80,.35);border:2px solid #fff;margin:0}
+
+/* موجة الضغط على الأزرار */
+.btn,.addb,.car,.send,.pill,.mic{position:relative;overflow:hidden}
+.rip{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.28;transform:scale(0);animation:rip .65s var(--e-out) forwards}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+
+/* قسم "ما لگيت قطعتك" بالأصفر ويه شريط يتحرك */
+.band{position:relative;background:var(--y);color:#0A2450;border-radius:16px}
+.band::before{content:"";position:absolute;z-index:3;inset-inline:0;top:0;height:12px;background:repeating-linear-gradient(-45deg,#0A2450 0 12px,transparent 12px 24px);background-size:33.94px 12px;animation:stripes 1.4s linear infinite}
+@keyframes stripes{to{background-position:33.94px 0}}
+.band .tx{padding-top:40px}
+.band .k{color:#6B5200}
+.band h2{color:#0A2450}
+.band p{color:#3B3420}
+.band .btn.light{background:#0A2450;border-color:#0A2450;color:#fff;animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(10,36,80,.5)}80%,100%{box-shadow:0 0 0 14px rgba(10,36,80,0)}}
+.band .btn.ghost{border:1.5px solid #0A2450;color:#0A2450}
+.band .art{background:#0E2F63;overflow:hidden}
+.band .art img{animation:kb 14s ease-in-out infinite alternate}
+@keyframes kb{to{scale:1.14;translate:-10px -6px}}
+.js-motion .band.rv{opacity:1;transform:none;clip-path:inset(0 0 100% 0 round 16px);transition:clip-path 1s var(--e-out)}
+.js-motion .band.rv.in{clip-path:inset(0 0 0 0 round 16px)}
+
+/* الفوتر */
+.foot{background:#0A2450;color:#B9C4D8}
+.foot h4{color:var(--y)}
+.foot a{color:#E6ECF5}
+.foot .logo b{color:#fff}.foot .logo small{color:#B9C4D8}
+.foot .addr{color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;margin-top:10px}
+.foot .addr b{color:var(--y)}
+.foot a.map{display:inline-flex;align-items:center;gap:6px;background:var(--y);color:#0A2450;font-weight:700;border-radius:8px;padding:8px 14px}
+.foot a.map:hover{color:#0A2450}
+.js-motion .foot .cols>div.rv{transition-delay:calc(var(--i,0) * 90ms)}
+
+/* زر ارجع لفوك ويه حلقة التقدم */
+.totop{position:fixed;left:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:39;width:48px;height:48px;border-radius:50%;background:#0A2450;display:grid;place-items:center;box-shadow:0 8px 22px rgba(10,36,80,.35);opacity:0;transform:translateY(24px) scale(.7);pointer-events:none;transition:opacity .3s,transform .45s var(--e-pop)}
+.totop.on{opacity:1;transform:none;pointer-events:auto}
+.totop svg{width:48px;height:48px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.totop .tk{stroke:rgba(255,255,255,.15);stroke-width:3}
+.totop .br{stroke:var(--y);stroke-width:3;stroke-dasharray:132;stroke-dashoffset:132;transform:rotate(-90deg);transform-origin:24px 24px}
+.totop path{stroke:#fff;stroke-width:2.4}
+
+/* السلة */
+.cartbar .ic{animation:none}
+.cartbar.on .ic{animation:cartIn .7s var(--e-pop) .2s both}
+@keyframes cartIn{from{rotate:-25deg;scale:.4}to{rotate:0deg;scale:1}}
+
+@media (prefers-reduced-motion:reduce){
+  .tape .trk,.hero.v2::before,.hero .glow,.seal .ring,.addb::after,.hero.v2 .btn.olive::after,.band::before,.band .art img,.band .btn.light,.trust i svg,.trust i svg path,.eyebrow i{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -529,28 +692,36 @@ body{background:var(--bg)}
       <div class="sugg" id="sugg" hidden></div>
     </div>
   </div>
+  <span class="sprog" id="sProg" aria-hidden="true"></span>
 </header>
 
 <main>
   <div class="wrap">
-    <section class="hero" id="hero" aria-label="وكالة البارون">
+    <section class="hero v2" id="hero" aria-label="وكالة البارون">
+      <span class="glow" aria-hidden="true"></span>
       <div class="tx">
-        <span class="eyebrow"><i></i>السنك، بغداد · من سنين بالسوق</span>
-        <h1>كل قطع سيارتك<br><em>بسعر الجملة</em></h1>
+        <span class="eyebrow"><i></i>بغداد · السنك · شارع الجنابر</span>
+        <h1><span class="w" style="--d:0">كل</span> <span class="w" style="--d:1">قطع</span> <span class="w" style="--d:2">سيارتك</span><br><em><span class="w" style="--d:3">بسعر</span> <span class="w" style="--d:4">الجملة</span></em></h1>
+        <div class="rot">عدنا <span class="rw"><b>بلكات</b><b>فلاتر</b><b>بريكات</b><b>عفشة</b><b>كهربائيات</b><b>حساسات</b><b>مضخات</b></span></div>
         <p>قطع غيار السيارات الكورية واليابانية والأمريكية. اختار قطعك من الصور، ودز طلبك واتساب بضغطة وحدة.</p>
         <div class="hcta">
           <a class="btn olive" href="#cats">تسوّق القطع<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
           <button class="btn light" id="pasteOpen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M8 11h8M8 15h5"/></svg>الصق قائمتك</button>
         </div>
-        <div class="stats" aria-label="أرقام البارون"><div><b id="stParts">+١٠٠٠</b><small>قطعة بالصور</small></div><div><b>١٨</b><small>محافظة نوصلها</small></div><div><b>٦ص–٥ع</b><small>دوام يومي</small></div></div>
+        <div class="stats" aria-label="أرقام البارون"><div><b id="stParts">+١٠٠٠</b><small>قطعة بالصور</small></div><div><b id="stGov">١٨</b><small>محافظة نوصلها</small></div><div><b>٦ص–٥ع</b><small>دوام يومي</small></div></div>
         <div class="proof"><span class="faces" id="faces"></span><span><b id="pcount">+١٠٠٠</b> قطعة بالصور والأسعار</span></div>
       </div>
       <div class="art" aria-hidden="true">
         <span class="disc"></span>
-        <span class="seal"><span><b>جملة</b>من ٥٠ ألف</span></span>
+        <span class="seal"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sealP" d="M60,60 m-50,0 a50,50 0 1,1 100,0 a50,50 0 1,1 -100,0"/></defs><text text-anchor="middle"><textPath href="#sealP" startOffset="50%">وكالة البارون ✦ بيع جملة ✦ السنك بغداد ✦ قطع مضمونة ✦</textPath></text></svg><span><b>جملة</b>من ٥٠ ألف</span></span>
         <div class="pics" id="heroPics"></div>
       </div>
     </section>
+
+    <div class="tape" aria-hidden="true">
+      <div class="s s1"><div class="trk"><div><span>بلكات</span><span>فلاتر زيت</span><span>فلاتر هواء</span><span>بريكات</span><span>عفشة</span><span>كهربائيات</span><span>حساسات</span><span>مضخات بنزين</span><span>جطلات</span><span>مدكات</span><span>زنون</span><span>بواجي</span><span>سيور</span><span>جوانات</span><span>بلكات</span><span>فلاتر زيت</span><span>فلاتر هواء</span><span>بريكات</span><span>عفشة</span><span>كهربائيات</span><span>حساسات</span><span>مضخات بنزين</span><span>جطلات</span><span>مدكات</span><span>زنون</span><span>بواجي</span><span>سيور</span><span>جوانات</span></div><div><span>بلكات</span><span>فلاتر زيت</span><span>فلاتر هواء</span><span>بريكات</span><span>عفشة</span><span>كهربائيات</span><span>حساسات</span><span>مضخات بنزين</span><span>جطلات</span><span>مدكات</span><span>زنون</span><span>بواجي</span><span>سيور</span><span>جوانات</span><span>بلكات</span><span>فلاتر زيت</span><span>فلاتر هواء</span><span>بريكات</span><span>عفشة</span><span>كهربائيات</span><span>حساسات</span><span>مضخات بنزين</span><span>جطلات</span><span>مدكات</span><span>زنون</span><span>بواجي</span><span>سيور</span><span>جوانات</span></div></div></div>
+      <div class="s s2"><div class="trk"><div><span>كوري</span><span>ياباني</span><span>أمريكي</span><span>أصلي</span><span>تجاري</span><span>جملة فقط</span><span>توصيل لكل المحافظات</span><span>دفع عند الاستلام</span><span>كوري</span><span>ياباني</span><span>أمريكي</span><span>أصلي</span><span>تجاري</span><span>جملة فقط</span><span>توصيل لكل المحافظات</span><span>دفع عند الاستلام</span><span>كوري</span><span>ياباني</span><span>أمريكي</span><span>أصلي</span><span>تجاري</span><span>جملة فقط</span><span>توصيل لكل المحافظات</span><span>دفع عند الاستلام</span></div><div><span>كوري</span><span>ياباني</span><span>أمريكي</span><span>أصلي</span><span>تجاري</span><span>جملة فقط</span><span>توصيل لكل المحافظات</span><span>دفع عند الاستلام</span><span>كوري</span><span>ياباني</span><span>أمريكي</span><span>أصلي</span><span>تجاري</span><span>جملة فقط</span><span>توصيل لكل المحافظات</span><span>دفع عند الاستلام</span><span>كوري</span><span>ياباني</span><span>أمريكي</span><span>أصلي</span><span>تجاري</span><span>جملة فقط</span><span>توصيل لكل المحافظات</span><span>دفع عند الاستلام</span></div></div></div>
+    </div>
 
     <section class="trust" aria-label="معلومات الطلب">
       <div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></i><span><b>توصيل لكل المحافظات</b><small>من ٥ إلى ١٠ آلاف</small></span></div>
@@ -607,7 +778,7 @@ body{background:var(--bg)}
   <footer class="foot">
     <div class="wrap">
       <div class="cols">
-        <div class="about"><a class="logo" href="./" style="margin-bottom:12px"><img src="icon-192.png" alt="" width="40" height="40" loading="lazy"><span><b>وكالة البارون</b><small>المتحدة كروب · السنك كروب</small></span></a><p>قطع غيار السيارات الكورية واليابانية والأمريكية، بيع جملة فقط. بغداد، السنك، شارع الجنابير قرب الكنيسة.</p></div>
+        <div class="about"><a class="logo" href="./" style="margin-bottom:12px"><img src="icon-192.png" alt="" width="40" height="40" loading="lazy"><span><b>وكالة البارون</b><small>المتحدة كروب · السنك كروب</small></span></a><p>قطع غيار السيارات الكورية واليابانية والأمريكية، بيع جملة فقط.</p><p class="addr"><b>العنوان:</b> بغداد، السنك، شارع الجنابر قرب الكنيسة، محل علي ومروان</p></div>
         <div><h4>تواصل ويانا</h4>
           <a href="https://wa.me/9647760076757" target="_blank" rel="noopener">المتحدة كروب · <span dir="ltr">٠٧٧٦&lrm; ٠٠٧&lrm; ٦٧٥٧</span></a>
           <a href="https://wa.me/9647710000852" target="_blank" rel="noopener">السنك كروب · <span dir="ltr">٠٧٧١&lrm; ٠٠٠&lrm; ٠٨٥٢</span></a>
@@ -615,13 +786,14 @@ body{background:var(--bg)}
           <a href="tel:07902702349">حاج مروان · <span dir="ltr">٠٧٩٠&lrm; ٢٧٠&lrm; ٢٣٤٩</span></a>
         </div>
         <div><h4>معلومات الطلب</h4><p>أقل قائمة ٥٠٬٠٠٠ دينار</p><p>التوصيل ٥٬٠٠٠ إلى ١٠٬٠٠٠ دينار</p><p>الأسعار تتأكد عند الطلب</p></div>
-        <div><h4>زورونا</h4><a href="https://www.google.com/maps/search/?api=1&amp;query=%D8%A7%D9%84%D8%B3%D9%86%D9%83%20%D8%B4%D8%A7%D8%B1%D8%B9%20%D8%A7%D9%84%D8%AC%D9%86%D8%A7%D8%A8%D9%8A%D8%B1%20%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF" target="_blank" rel="noopener">موقعنا على الخريطة</a><a href="https://www.facebook.com/profile.php?id=61579282667448" target="_blank" rel="noopener">صفحتنا على فيسبوك</a></div>
+        <div><h4>زورونا</h4><a href="https://www.google.com/maps/search/?api=1&amp;query=%D8%A7%D9%84%D8%B3%D9%86%D9%83%20%D8%B4%D8%A7%D8%B1%D8%B9%20%D8%A7%D9%84%D8%AC%D9%86%D8%A7%D8%A8%D8%B1%20%D9%82%D8%B1%D8%A8%20%D8%A7%D9%84%D9%83%D9%86%D9%8A%D8%B3%D8%A9%20%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF" target="_blank" rel="noopener" class="map">موقعنا على الخريطة</a><a href="https://www.facebook.com/profile.php?id=61579282667448" target="_blank" rel="noopener">صفحتنا على فيسبوك</a></div>
       </div>
       <div class="copy">© وكالة البارون</div>
     </div>
   </footer>
 </main>
 
+<button class="totop" id="toTop" type="button" aria-label="ارجع لفوك"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="tk" cx="24" cy="24" r="21"/><circle class="br" id="toTopBar" cx="24" cy="24" r="21"/><path d="M24 31V17M18 23l6-6 6 6"/></svg></button>
 <button class="cartbar" id="cartbar" type="button">
   <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><i id="badge">٠</i></span>
   <span class="t"><b>عرض السلة</b><small id="barMin"></small></span>
@@ -689,37 +861,94 @@ body{background:var(--bg)}
 <script src="config.js?v=29"></script>
 <script src="store.js?v=2" defer></script>
 <script>
-/* حركة خفيفة: ظهور ويه السحب، ميلان ثلاثي الأبعاد لصور البانر، نبضة السلة، وتحميل البلك ثلاثي الأبعاد لما يقترب */
+/* حركة بكل الصفحة: دخول البانر، كلمات تتبدل، أرقام تعد، ظهور ويه السحب، طيران القطعة للسلة، موجة الضغط، شريط التقدم */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduce && 'IntersectionObserver' in window) document.documentElement.classList.add('js-motion');
-  const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
-  const watch = (el, i) => { if (!io || el.classList.contains('rv')) return; el.classList.add('rv'); if (i != null) el.style.setProperty('--i', i % 10); io.observe(el); };
-  document.querySelectorAll('.trust, .sh, .band, .xv, .foot .cols > div').forEach((el) => watch(el));
-  const grid = document.getElementById('grid');
-  const tagCards = () => grid.querySelectorAll('.card:not(.rv)').forEach((c, i) => watch(c, i));
-  new MutationObserver(tagCards).observe(grid, { childList: true });
-  ['offersRow'].forEach((id) => { const r = document.getElementById(id); if (r) new MutationObserver(() => r.querySelectorAll('.card:not(.rv)').forEach((c, i) => watch(c, i))).observe(r, { childList: true }); });
+  const hasIO = 'IntersectionObserver' in window;
+  if (!reduce && hasIO) document.documentElement.classList.add('js-motion');
+  const $ = (id) => document.getElementById(id);
+  const AR = '٠١٢٣٤٥٦٧٨٩';
+  const toAr = (n) => String(n).replace(/\d/g, (d) => AR[d]);
+  const num = (t) => parseInt(String(t).replace(/[٠-٩]/g, (d) => AR.indexOf(d)).replace(/\D/g, ''), 10) || 0;
+
+  // ظهور ويه السحب
+  const io = hasIO ? new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; const t = e.target; t.classList.add('in'); io.unobserve(t);
+    if (t.classList.contains('card')) setTimeout(() => t.classList.add('done'), 1400);
+  }), { rootMargin: '0px 0px -6% 0px' }) : null;
+  const watch = (el, i) => { if (!io || el.classList.contains('rv')) return; el.classList.add('rv'); if (i != null) el.style.setProperty('--i', i % 8); io.observe(el); };
+  document.querySelectorAll('.trust, .sh, .band, .xv').forEach((el) => watch(el));
+  document.querySelectorAll('.foot .cols > div').forEach((el, i) => watch(el, i));
+  const kids = (id, sel) => { const r = $(id); if (!r) return; const f = () => { let i = 0; r.querySelectorAll(sel).forEach((c) => { if (!c.classList.contains('rv')) watch(c, i++); }); }; f(); new MutationObserver(f).observe(r, { childList: true }); };
+  kids('grid', '.card'); kids('offersRow', '.card'); kids('catsRow', '.cat'); kids('cars', '.car');
+
+  // الكلمات المتبدلة بالبانر
+  const rw = document.querySelector('.rw');
+  if (rw) { const bs = [...rw.children]; let k = 0; bs[0].classList.add('on');
+    if (!reduce) setInterval(() => { if (document.hidden) return; const c = bs[k]; c.classList.replace('on', 'out'); k = (k + 1) % bs.length; bs[k].classList.remove('out'); bs[k].classList.add('on'); setTimeout(() => c.classList.remove('out'), 600); }, 1900); }
+
+  // أرقام تعد من الصفر
+  const countUp = (el, to, pre) => { if (reduce || !to) { el.textContent = pre + toAr(to); return; } const t0 = performance.now(), D = 1600;
+    const step = (t) => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); el.textContent = pre + toAr(Math.round(to * e)); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  const pc = $('pcount'), st = $('stParts'), gov = $('stGov');
+  let counted = false;
+  const runCount = () => { if (counted) return; const n = num(pc ? pc.textContent : ''); if (!n) return; counted = true; countUp(st, n, '+'); if (gov) countUp(gov, 18, ''); };
+  if (pc && st) { new MutationObserver(() => { if (counted) st.textContent = pc.textContent; else runCount(); }).observe(pc, { childList: true, characterData: true, subtree: true }); setTimeout(runCount, 900); }
+
   // نبضة عداد السلة
-  ['badge', 'badgeTop'].forEach((id) => { const b = document.getElementById(id); if (!b) return; let last = b.textContent; new MutationObserver(() => { if (b.textContent !== last) { last = b.textContent; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } }).observe(b, { childList: true, characterData: true, subtree: true }); });
-  // عدد القطع الحقيقي بالبانر
-  const pc = document.getElementById('pcount'), st = document.getElementById('stParts');
-  if (pc && st) new MutationObserver(() => { st.textContent = pc.textContent; }).observe(pc, { childList: true, characterData: true, subtree: true });
-  // ميلان صور البانر ويه المؤشر والسحب
-  const pics = document.getElementById('heroPics'), hero = document.getElementById('hero');
+  ['badge', 'badgeTop'].forEach((id) => { const b = $(id); if (!b) return; let last = b.textContent; new MutationObserver(() => { if (b.textContent !== last) { last = b.textContent; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } }).observe(b, { childList: true, characterData: true, subtree: true }); });
+
+  // ميلان صور البانر ويه الإصبع والسحب
+  const pics = $('heroPics'), hero = $('hero');
+  let rx = 0, ry = 0, sy = 0, tRaf = 0;
+  const setTilt = () => { tRaf = 0; if (pics) pics.style.transform = `rotateX(${rx + sy}deg) rotateY(${ry}deg)`; };
+  const qTilt = () => { if (!tRaf) tRaf = requestAnimationFrame(setTilt); };
   if (!reduce && pics && hero) {
-    let rx = 0, ry = 0, raf = 0;
-    const set = () => { raf = 0; pics.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`; };
-    const q = () => { if (!raf) raf = requestAnimationFrame(set); };
-    hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); ry = ((e.clientX - r.left) / r.width - .5) * 10; rx = -((e.clientY - r.top) / r.height - .5) * 8; q(); });
-    hero.addEventListener('pointerleave', () => { rx = ry = 0; q(); });
-    addEventListener('scroll', () => { const y = Math.min(scrollY, 400); rx = y / 40; q(); }, { passive: true });
+    hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); ry = ((e.clientX - r.left) / r.width - .5) * 14; rx = -((e.clientY - r.top) / r.height - .5) * 10; qTilt(); });
+    hero.addEventListener('pointerleave', () => { rx = ry = 0; qTilt(); });
+    if (window.DeviceOrientationEvent && matchMedia('(pointer:coarse)').matches) addEventListener('deviceorientation', (e) => { if (e.gamma == null) return; ry = Math.max(-10, Math.min(10, e.gamma / 3)); qTilt(); }, { passive: true });
   }
+
+  // شريط التقدم + زر ارجع لفوك
+  const prog = $('sProg'), top = $('toTop'), bar = $('toTopBar');
+  let sRaf = 0;
+  const onScroll = () => { sRaf = 0; const h = document.documentElement.scrollHeight - innerHeight, k = h > 0 ? Math.min(1, scrollY / h) : 0;
+    if (prog) prog.style.transform = `scaleX(${k})`;
+    if (top) { top.classList.toggle('on', scrollY > 700); bar.style.strokeDashoffset = String(132 * (1 - k)); }
+    if (!reduce) { sy = Math.min(scrollY, 500) / 30; qTilt(); } };
+  addEventListener('scroll', () => { if (!sRaf) sRaf = requestAnimationFrame(onScroll); }, { passive: true });
+  onScroll();
+  top && top.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
+
+  // موجة الضغط على الأزرار
+  if (!reduce) document.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('.btn, .addb, .car, .send, .pill, .mic'); if (!b) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, s = document.createElement('span');
+    s.className = 'rip'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+    b.appendChild(s); setTimeout(() => s.remove(), 700);
+  }, { passive: true });
+
+  // القطعة تطير للسلة
+  if (!reduce) document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-add], #pAdd'); if (!b) return;
+    const card = b.closest('.card'); const im = card ? card.querySelector('.ph img') : $('pImg');
+    if (!im || !im.getBoundingClientRect().width) return;
+    const a = im.getBoundingClientRect(); const f = im.cloneNode(); f.className = 'fly'; f.removeAttribute('id');
+    Object.assign(f.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+    setTimeout(() => {
+      const cb = $('cartbar'); const tgt = cb && cb.classList.contains('on') ? cb.querySelector('.ic') : $('cartTop'); if (!tgt) return;
+      const t = tgt.getBoundingClientRect(); const dx = t.left + t.width / 2 - (a.left + a.width / 2), dy = t.top + t.height / 2 - (a.top + a.height / 2);
+      document.body.appendChild(f);
+      f.animate([{ transform: 'translate(0,0) scale(1) rotate(0)', opacity: 1 }, { transform: `translate(${dx * .45}px,${dy * .45 - 90}px) scale(.55) rotate(-12deg)`, opacity: 1, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(.08) rotate(-30deg)`, opacity: .4 }], { duration: 800, easing: 'cubic-bezier(.55,0,.6,1)' })
+        .onfinish = () => { f.remove(); tgt.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3) rotate(-8deg)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' }); };
+    }, 60);
+  }, true);
+
   // البلك ثلاثي الأبعاد: يتحمل بس لما يقترب من الشاشة
-  const xv = document.getElementById('xv');
+  const xv = $('xv');
   const go = () => import('./xplug.js?v=1').then((m) => m.mountPlug(xv)).catch(() => { xv.querySelector('.xv-cap').textContent = 'العرض ثلاثي الأبعاد ما اشتغل على هذا الجهاز.'; });
-  if (xv) { if ('IntersectionObserver' in window) { const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); go(); } }, { rootMargin: '300px' }); o.observe(xv); } else go(); }
-  document.getElementById('xvShop')?.addEventListener('click', () => { const q = document.getElementById('q'); q.value = 'بلك'; q.dispatchEvent(new Event('input', { bubbles: true })); q.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+  if (xv) { if (hasIO) { const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); go(); } }, { rootMargin: '300px' }); o.observe(xv); } else go(); }
+  $('xvShop')?.addEventListener('click', () => { const q = $('q'); q.value = 'بلك'; q.dispatchEvent(new Event('input', { bubbles: true })); q.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
 })();
 </script>
 
