@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>لوحة البارون</title>
+<meta name="theme-color" content="#0A2450">
+<link rel="manifest" href="admin.webmanifest">
+<link rel="icon" href="admin-icon-192.png">
+<link rel="apple-touch-icon" href="admin-icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="لوحة البارون">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F2EE;--card:#FFFFFF;--ink:#1B1813;--muted:#7C7466;--faint:#A39B8D;--line:#E7E1D6;--soft:#F0ECE5;--gold:#C9A45C;--goldd:#8E6D2E;--onyx:#0F0E0C;--ok:#1F7A4D;--ok-bg:#E5F2EA;--bad:#A23B2A;--bad-bg:#F7E6E2;--warn:#6E5323;--warn-bg:#F6EEDC;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:var(--onyx);color:#F3EEE4;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:12px}
+.top img{width:32px;height:32px;border-radius:8px}
+.top b{font-weight:600;font-size:17px}
+.top small{display:block;color:#B9AE9A;font-size:13px}
+.top .who{margin-inline-start:auto;display:flex;align-items:center;gap:8px;color:#D9CFBD;font-size:14px}
+.top .who button{color:#D9CFBD;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:4px 12px;font-size:13px}
+
+main{max-width:1100px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+
+/* tabs */
+.tabs{position:fixed;bottom:0;inset-inline:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;color:var(--muted);font-size:13px;font-weight:500}
+.tabs button svg{width:22px;height:22px}
+.tabs button[aria-selected=true]{color:var(--ink);background:var(--soft)}
+.tabs button[aria-selected=true] svg{color:var(--goldd)}
+@media(min-width:900px){.tabs{position:sticky;top:56px;bottom:auto;max-width:1100px;margin:0 auto;border:0;background:transparent;padding:16px 16px 0;gap:8px;justify-content:flex-start}.tabs button{flex:0 0 auto;flex-direction:row;padding:8px 16px;font-size:15px}}
+
+/* search + chips */
+.bar{position:sticky;top:56px;z-index:10;background:var(--bg);padding:16px 0 8px}
+@media(min-width:900px){.bar{top:112px}}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;height:48px}
+.search svg{width:20px;height:20px;color:var(--muted);flex-shrink:0}
+.search input{flex:1;border:0;outline:0;background:none;font-size:16px;height:100%}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:500;white-space:nowrap}
+.chip i{font-style:normal;color:var(--muted);font-size:13px}
+.chip[aria-pressed=true]{background:var(--onyx);border-color:var(--onyx);color:#F3EEE4}
+.chip[aria-pressed=true] i{color:#C9BDA6}
+
+/* grid */
+.count{color:var(--muted);font-size:14px;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(5,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-align:start;display:flex;flex-direction:column;transition:border-color .15s ease-out}
+.card:active{transform:scale(.99)}
+@media(hover:hover){.card:hover{border-color:#D5CBB8}}
+.card .ph{position:relative;aspect-ratio:1;background:var(--soft)}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.stamp{position:absolute;top:8px;inset-inline-start:8px;background:rgba(15,14,12,.82);color:#F3EEE4;font-size:13px;font-weight:600;border-radius:8px;padding:2px 8px;font-variant-numeric:tabular-nums}
+.card .tx{padding:8px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card .nm{font-size:14px;font-weight:500;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
+.card .pr{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:12px;font-weight:500;border-radius:6px;padding:0 8px;line-height:22px;background:var(--soft);color:var(--muted)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.tag.bad{background:var(--bad-bg);color:var(--bad)}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.more{display:block;margin:16px auto;height:48px;padding:0 24px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:500}
+.empty{text-align:center;color:var(--muted);padding:48px 16px}
+
+/* edit sheet */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(15,14,12,.5);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s ease-out}
+.sheet.open{opacity:1;pointer-events:auto}
+.panel{background:var(--bg);width:100%;max-width:560px;max-height:94vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;transform:translateY(16px);transition:transform .2s ease-out}
+.sheet.open .panel{transform:none}
+@media(min-width:640px){.sheet{align-items:center}.panel{border-radius:20px;max-height:90vh}}
+.ph-big{position:relative;background:#000;border-radius:20px 20px 0 0;overflow:hidden;flex-shrink:0}
+.ph-big img{display:block;width:100%;max-height:42vh;object-fit:contain}
+.ph-big .x{position:absolute;top:12px;inset-inline-end:12px;width:40px;height:40px;border-radius:20px;background:rgba(15,14,12,.7);color:#fff;display:grid;place-items:center}
+.ph-big .x svg{width:20px;height:20px}
+.ph-big .stamp{top:12px;inset-inline-start:12px;font-size:15px}
+.body{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:72px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500;padding:8px}
+.qb svg{width:24px;height:24px;color:var(--muted)}
+.qb[aria-pressed=true]{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.qb[aria-pressed=true] svg{color:var(--ok)}
+.qb.neg[aria-pressed=true]{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.qb.neg[aria-pressed=true] svg{color:var(--bad)}
+.fld{display:flex;flex-direction:column;gap:8px}
+.fld>span{font-size:14px;font-weight:500;color:var(--muted)}
+.fld input,.fld textarea{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;outline:0;width:100%}
+.fld input:focus,.fld textarea:focus{border-color:var(--gold)}
+.fld textarea{min-height:72px;resize:vertical}
+.price-row{display:flex;gap:8px;align-items:stretch}
+.price-row input{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center;direction:ltr}
+.price-row .unit{display:grid;place-items:center;padding:0 12px;color:var(--muted);background:var(--soft);border-radius:12px;font-size:14px}
+.hint{font-size:13px;color:var(--muted)}
+.hint.warn{color:var(--warn);background:var(--warn-bg);border-radius:10px;padding:8px 12px}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+.cats button{height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.cats button[aria-pressed=true]{background:var(--onyx);color:#F3EEE4;border-color:var(--onyx)}
+.foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card);display:flex;gap:8px;flex-shrink:0}
+.btn{height:52px;border-radius:12px;font-weight:600;font-size:16px;padding:0 20px}
+.btn.main{flex:1;background:var(--onyx);color:#F3EEE4}
+.btn.main:disabled{opacity:.5}
+.btn.ghost{border:1px solid var(--line);background:var(--card)}
+
+/* stats */
+.sec{margin:24px 0 8px;font-size:16px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:900px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;text-align:start;display:flex;flex-direction:column;gap:4px}
+.stat .v{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .l{font-size:14px;color:var(--muted)}
+.stat.lead{grid-column:1/-1;background:var(--onyx);color:#F3EEE4;border-color:var(--onyx);flex-direction:row;align-items:center;gap:16px}
+.stat.lead .v{font-size:40px;color:var(--gold)}
+.stat.lead .l{color:#C9BDA6}
+.stat.act .l::after{content:" ←";color:var(--faint)}
+.rows{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 16px}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--soft)}
+.row:last-child{border-bottom:0}
+.row .n{font-size:15px}
+.row .c{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.row .track{grid-column:1/-1;height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
+.row .track b{display:block;height:100%;background:#CFC6B6;border-radius:3px}
+.row:first-child .track b{background:var(--gold)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.strip button{flex:0 0 96px;text-align:start}
+.strip img{width:96px;height:96px;object-fit:cover;border-radius:12px;background:var(--soft);display:block}
+.strip span{display:block;font-size:12px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.log .row{grid-template-columns:auto 1fr auto}
+.log .row .who{font-size:14px;font-weight:500}
+.log .row .what{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log .row .t{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+
+/* links */
+.links{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:640px){.links{grid-template-columns:1fr 1fr}}
+.lk{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;text-decoration:none;color:inherit}
+.lk svg{width:22px;height:22px;color:var(--goldd);flex-shrink:0}
+.lk b{font-weight:500;display:block}
+.lk small{color:var(--muted);font-size:13px}
+
+/* login */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:var(--onyx)}
+.login form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:16px;color:#F3EEE4}
+.login .mark{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.login .mark img{width:56px;height:56px;border-radius:14px}
+.login .mark b{font-size:22px;font-weight:600;display:block}
+.login .mark small{color:#B9AE9A;font-size:14px}
+.login label{display:flex;flex-direction:column;gap:8px;font-size:14px;color:#C9BDA6}
+.login input{height:52px;border-radius:12px;border:1px solid #3A352C;background:#1C1A16;color:#F3EEE4;padding:0 16px;font-size:18px;outline:0}
+.login input:focus{border-color:var(--gold)}
+.login input.pin{letter-spacing:0;text-align:center;font-size:24px;direction:ltr}
+.login .btn{background:var(--gold);color:var(--onyx);width:100%}
+.login .err{color:#F0B4A6;font-size:14px;min-height:20px}
+
+.inst{display:flex;align-items:center;gap:8px;justify-content:center;height:48px;border-radius:12px;border:1px solid #3A352C;color:#E6CF97;font-weight:500;width:100%}
+.inst svg{width:20px;height:20px}
+.top .who button.ins{border-color:rgba(201,164,92,.5);color:#E6CF97}
+.ios{position:fixed;inset:0;z-index:70;background:rgba(15,14,12,.6);display:flex;align-items:flex-end;justify-content:center}
+.ios .card2{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:24px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.ios b{font-size:18px;font-weight:600}
+.ios .btn{flex:none;width:100%}
+.ios ol{margin:0;padding-inline-start:24px;list-style:arabic-indic;display:flex;flex-direction:column;gap:12px;font-size:16px}
+.ios ol svg{width:20px;height:20px;vertical-align:-4px;color:#0A6CFF}
+.toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));inset-inline:16px;margin:0 auto;max-width:360px;background:var(--onyx);color:#F3EEE4;border-radius:12px;padding:12px 16px;text-align:center;font-weight:500;z-index:60;opacity:0;transform:translateY(8px);transition:opacity .2s ease-out,transform .2s ease-out;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.toast.bad{background:var(--bad)}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:12px 16px;font-size:14px;margin-top:16px}
+
+/* ===== النسخة الجديدة: نفس هوية المتجر (كحلي وأصفر) + حركة خفيفة، بدون تغيير بطريقة الشغل ===== */
+:root{--bg:#F3F5F8;--card:#FFFFFF;--ink:#14213D;--muted:#5F6878;--faint:#9AA1AE;--line:#E3E6EC;--soft:#EEF1F6;
+  --gold:#FFC400;--goldd:#B08800;--onyx:#0E2F63;--r:12px;--e-out:cubic-bezier(.16,1,.3,1);--e-pop:cubic-bezier(.34,1.56,.64,1)}
+html,body{font-family:"Cairo",system-ui,sans-serif}
+:focus-visible{outline:3px solid rgba(255,196,0,.8);outline-offset:2px}
+.top{background:linear-gradient(90deg,#0A2450,#0E2F63 60%,#1D4B8F);box-shadow:0 2px 12px rgba(10,36,80,.25)}
+.top b{font-weight:800}.top small{color:#C9D3E6}
+.top .who{color:#DCE3F0}.top .who button{color:#fff;border-color:rgba(255,255,255,.25)}
+.top .who button.ins{border-color:rgba(255,196,0,.6);color:var(--gold)}
+.tabs button{transition:background-color .2s,color .2s,transform .15s var(--e-out)}
+.tabs button:active{transform:scale(.95)}
+.tabs button[aria-selected=true]{background:#FFF4CC;color:var(--ink)}
+.tabs button[aria-selected=true] svg{color:var(--onyx)}
+.search{border-radius:10px;transition:border-color .15s,box-shadow .15s}
+.search:focus-within{border-color:var(--onyx);box-shadow:0 0 0 3px rgba(14,47,99,.12)}
+.chip{transition:background-color .15s,color .15s,transform .15s var(--e-out)}
+.chip:active{transform:scale(.95)}
+.chip[aria-pressed=true]{background:var(--onyx);border-color:var(--onyx);color:#fff}
+.chip[aria-pressed=true] i{color:var(--gold)}
+.card{border-radius:10px;transition:transform .25s var(--e-out),box-shadow .25s var(--e-out),border-color .15s}
+@media(hover:hover){.card:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(14,47,99,.1);border-color:#D3DAE6}}
+.card:active{transform:scale(.98)}
+.card .pr{color:var(--onyx);font-weight:800}
+.stamp{background:rgba(14,47,99,.88)}
+.panel{transition:transform .35s var(--e-pop)}
+.sheet .panel{transform:translateY(32px)}
+.sheet.open .panel{transform:none}
+.qb{transition:transform .15s var(--e-out),background-color .15s,border-color .15s}
+.qb:active{transform:scale(.95)}
+.fld input:focus,.fld textarea:focus{border-color:var(--onyx);box-shadow:0 0 0 3px rgba(14,47,99,.12)}
+.cats button[aria-pressed=true]{background:var(--onyx);border-color:var(--onyx);color:#fff}
+.btn{transition:transform .15s var(--e-out),opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn.main{background:var(--gold);color:var(--ink);font-weight:800}
+.stat{transition:transform .25s var(--e-out),box-shadow .25s var(--e-out)}
+@media(hover:hover){.stat.act:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(14,47,99,.1)}}
+.stat .v{font-weight:800;color:var(--onyx)}
+.stat.lead{background:linear-gradient(120deg,#0A2450,#0E2F63 55%,#1D4B8F);border-color:transparent}
+.stat.lead .v{color:var(--gold)}.stat.lead .l{color:#C9D3E6}
+.row:first-child .track b{background:var(--gold)}
+.row .track b{background:#C9D3E6;transform-origin:right;animation:grow .6s var(--e-out) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.login{background:radial-gradient(120% 90% at 80% 10%,#1D4B8F 0%,#0E2F63 55%,#0A2450 100%)}
+.login .mark small,.login label{color:#C9D3E6}
+.login input{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}
+.login input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,196,0,.25)}
+.login .btn{background:var(--gold);color:var(--ink);font-weight:800}
+.inst{border-color:rgba(255,255,255,.2);color:var(--gold)}
+.toast{background:var(--onyx);transition:opacity .2s var(--e-out),transform .3s var(--e-pop)}
+.js-motion .grid .card{animation:rise .35s var(--e-out) both;animation-delay:calc(var(--i,0) * 30ms)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="login" id="login" hidden>
+  <form id="loginForm" autocomplete="off">
+    <div class="mark"><img src="icon-192.png" alt=""><div><b>لوحة البارون</b><small>للموظفين فقط</small></div></div>
+    <label>اسمك<input id="lName" required maxlength="30" autocomplete="name"></label>
+    <label>الرمز<input id="lPin" class="pin num" required inputmode="numeric" maxlength="8" type="password"></label>
+    <div class="err" id="lErr"></div>
+    <button class="btn" type="submit" id="lBtn">دخول</button>
+    <button class="inst" type="button" data-install hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>ثبّت اللوحة على الموبايل</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <img src="icon-192.png" alt="">
+    <div><b>لوحة البارون</b><small id="sync">جاري التحميل…</small></div>
+    <div class="who"><button class="ins" data-install hidden>تثبيت</button><span id="whoName"></span><button id="logout">خروج</button></div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="parts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>القطع</button>
+    <button role="tab" aria-selected="false" data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>المتابعة</button>
+    <button role="tab" aria-selected="false" data-tab="owner" id="ownerTab" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الإدارة</button>
+  </nav>
+
+  <main>
+    <section id="tab-parts">
+      <div class="bar">
+        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="رقم القطعة أو اسمها" autocomplete="off"></label>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="count num" id="count"></div>
+      <div class="grid" id="grid"></div>
+      <button class="more" id="more" hidden>عرض المزيد</button>
+      <div class="note" id="roNote" hidden>اللوحة هسه للعرض بس. الحفظ يشتغل بعد ما ينربط جدول Google باللوحة.</div>
+    </section>
+
+    <section id="tab-stats" hidden>
+      <div class="sec" style="margin-top:16px">الموقع هسه</div>
+      <div class="stats" id="stats"></div>
+      <div class="sec">آخر القطع المضافة</div>
+      <div class="strip" id="recent"></div>
+      <div class="sec">القطع حسب القسم</div>
+      <div class="rows" id="cats"></div>
+      <div id="logWrap" hidden><div class="sec">آخر التعديلات</div><div class="rows log" id="log"></div></div>
+    </section>
+
+    <section id="tab-owner" hidden>
+      <div class="sec" style="margin-top:16px">روابط سريعة</div>
+      <div class="links" id="links"></div>
+      <div class="sec">الموظفين هذا الأسبوع</div>
+      <div class="rows" id="people"></div>
+    </section>
+  </main>
+</div>
+
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="eName">
+    <div class="ph-big"><img id="eImg" alt=""><span class="stamp" id="eNum"></span><button class="x" data-close aria-label="سد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="body">
+      <div class="quick">
+        <button class="qb" id="qConfirm" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>السعر صحيح</button>
+        <button class="qb neg" id="qOut" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18l-2 13H5z"/><path d="M8 7V5a4 4 0 0 1 8 0v2M9 13l6 4M15 13l-6 4"/></svg>خلصت</button>
+        <button class="qb neg" id="qHide" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.8M6.6 6.6C3.9 8.4 2.5 12 2.5 12S6 19 12 19c1.8 0 3.4-.6 4.8-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>إخفاء</button>
+      </div>
+      <div class="hint warn" id="eOld" hidden>هاي القطعة قديمة وسعرها مخفي عن الزبون. إذا السعر صحيح، اضغط «السعر صحيح» حتى يرجع يبين.</div>
+      <label class="fld"><span>السعر</span>
+        <div class="price-row"><input id="ePrice" inputmode="numeric" autocomplete="off"><span class="unit">دينار</span></div>
+        <span class="hint num" id="ePriceHint"></span>
+      </label>
+      <label class="fld"><span>الاسم</span><input id="eName" autocomplete="off"></label>
+      <div class="fld"><span>القسم</span><div class="cats" id="eCats"></div></div>
+      <button class="qb" id="qOffer" aria-pressed="false" style="flex-direction:row;min-height:52px;gap:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>عليها عرض</button>
+      <label class="fld"><span>ملاحظة للموظفين</span><textarea id="eNote"></textarea></label>
+    </div>
+    <div class="foot"><button class="btn ghost" data-close>إلغاء</button><button class="btn main" id="eSave">حفظ</button></div>
+  </div>
+</div>
+
+<div class="ios" id="ios" hidden><div class="card2"><b>ثبّت اللوحة على الآيفون</b><ol><li>اضغط زر المشاركة <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg> جوه بسفاري</li><li>اختار «إضافة إلى الشاشة الرئيسية»</li><li>اضغط «إضافة»، وتطلع أيقونة «لوحة البارون» ويا باقي التطبيقات</li></ol><button class="btn main" id="iosOk">تمام</button></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js?v=29"></script>
+<script>
+(() => {
+  const C = window.ALBARON_CONFIG || {};
+  const API = C.adminApi || '';
+  const $ = (id) => document.getElementById(id);
+  const AR = '٠١٢٣٤٥٦٧٨٩';
+  const arD = (s) => String(s).replace(/\d/g, (d) => AR[d]);
+  const toLat = (s) => String(s || '').replace(/[٠-٩]/g, (d) => AR.indexOf(d)).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  const fmtN = (n) => arD(Number(n).toLocaleString('en-US')).replace(/,/g, '٬');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const CATS = ['بولبرن', 'فلاتر', 'بريكات', 'عفشة وتعليق', 'كهربائيات وحساسات', 'محرك وبنزين', 'تبريد وتكييف', 'إضاءة ولمبات', 'زيوت وسوائل', 'بودي وإكسسوارات', 'ناقل حركة وكلج', 'عدد وأدوات', 'أخرى'];
+  const ASOF = Date.UTC(2026, 11, 5, 5, 48), AID = 122186213, APD = 130, OLD_DAYS = 60;
+  const age = (pid) => { const k = Number(String(pid || '').slice(0, 9)); return k ? (Date.now() - ASOF) / 864e5 + (AID - k) / APD : 0; };
+  const yes = (v) => /^(نعم|اي|ايه|1|yes|true|✓|✔)$/i.test(String(v || '').trim());
+  const no = (v) => /^(لا|كلا|0|no|false|نفد|نافد|غير متوفر)$/i.test(String(v || '').trim());
+  const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+
+  let ME = store.get('albaron_admin') || null;
+  let ALL = [], NOP = new Set(), LOG = [];
+  const st = { tab: 'parts', f: 'all', q: '', shown: 60, cur: null };
+
+  // ===== تسجيل الدخول =====
+  async function call(body) {
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ ...body, pin: ME && ME.pin, who: ME && ME.name }) });
+    const j = await r.json(); if (!j.ok) throw new Error(j.err || 'fail'); return j;
+  }
+  $('loginForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const name = $('lName').value.trim(), pin = toLat($('lPin').value.trim());
+    if (!name || !pin) return;
+    $('lBtn').disabled = true; $('lErr').textContent = '';
+    ME = { name, pin, role: 'staff' };
+    if (API) {
+      try { const j = await call({ op: 'ping' }); ME.role = j.role || 'staff'; }
+      catch (err) { $('lErr').textContent = err.message === 'pin' ? 'الرمز غلط' : 'ما گدرنا نتصل، جرّب مرة ثانية'; $('lBtn').disabled = false; ME = null; return; }
+    }
+    store.set('albaron_admin', ME); $('lBtn').disabled = false; start();
+  };
+  $('logout').onclick = () => { store.del('albaron_admin'); ME = null; location.reload(); };
+
+  // ===== البيانات =====
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+      else if (ch === '"') q = true; else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    const head = (rows.shift() || []).map((h) => h.trim());
+    return rows.map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || '').trim()])));
+  }
+  async function load() {
+    $('sync').textContent = 'جاري التحميل…';
+    const t = Date.now();
+    const get = (u) => fetch(u + '?t=' + t).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
+    const [items, edits, nop, ...parts] = await Promise.all([get('data/items.json'), get('data/edits.json').catch(() => ({})), get('data/nop.json').catch(() => []),
+      ...Array.from({ length: 20 }, (_, i) => get(`data/parts/part_${String(i + 1).padStart(2, '0')}.json`).catch(() => []))]);
+    NOP = new Set(nop.map(String));
+    const pid = {}; items.forEach((it) => { pid[it.n] = String(it.pid); });
+    const sheet = {};
+    try { parseCSV(await (await fetch(C.sheetCsvUrl + '&t=' + t)).text()).forEach((r) => { const n = toLat(r['رقم']).trim(); if (n) sheet[n] = r; }); } catch (e) {}
+    ALL = parts.flat().filter((r) => r && r.kind !== 'promo' && pid[r.n]).map((r) => {
+      const n = String(r.n), e = edits[n] || {}, s = sheet[n] || {};
+      const price = s['السعر'] ? toLat(s['السعر']).replace(/[^\d]/g, '') : (e.price !== undefined ? e.price : String(r.price || '').replace(/[^\d]/g, ''));
+      const confirmed = yes(s['تم التأكد']) || !!e.confirmed;
+      const p = {
+        n, pid: pid[r.n], name: s['الاسم'] || e.name || r.name || '', price, category: s['التصنيف'] || e.category || r.category || 'أخرى',
+        available: s['متوفر'] ? !no(s['متوفر']) : e.available !== false, hidden: yes(s['مخفي']) || !!e.hidden, offer: yes(s['عرض']) || !!e.offer,
+        confirmed, review: confirmed ? false : !!r.review, note: s['ملاحظة'] || '', age: age(pid[r.n]),
+      };
+      p.old = !p.confirmed && p.age > OLD_DAYS;
+      return p;
+    }).sort((a, b) => (BigInt(b.pid) > BigInt(a.pid) ? 1 : -1));
+    const d = new Date(); $('sync').textContent = 'محدّث ' + arD(d.getHours() % 12 || 12) + ':' + arD(String(d.getMinutes()).padStart(2, '0'));
+    if (API && ME) call({ op: 'log' }).then((j) => { LOG = j.log || []; renderStats(); renderOwner(); }).catch(() => {});
+    render(); renderStats(); renderOwner();
+  }
+
+  // ===== القطع =====
+  const F = [
+    ['all', 'الكل', (p) => !p.hidden],
+    ['new', 'جديدة', (p) => !p.hidden && p.age < 7],
+    ['review', 'تحتاج مراجعة', (p) => !p.hidden && p.review],
+    ['old', 'سعرها مخفي', (p) => !p.hidden && p.old],
+    ['noprice', 'بلا سعر', (p) => !p.hidden && !p.price],
+    ['out', 'خلصت', (p) => !p.hidden && !p.available],
+    ['offer', 'عروض', (p) => !p.hidden && p.offer],
+    ['hidden', 'مخفية', (p) => p.hidden],
+  ];
+  const norm = (s) => toLat(s).toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ًٌٍَُِّْـ]/g, '').replace(/\s+/g, ' ').trim();
+  const img = (p, big) => (p.old && NOP.has(p.pid) && !big ? 'nopt/' : big ? 'img/' : 'thumb/') + p.pid + '.jpg';
+  const tags = (p) => {
+    const t = [];
+    if (p.hidden) t.push('<span class="tag bad">مخفية</span>');
+    if (!p.available) t.push('<span class="tag bad">خلصت</span>');
+    if (p.old) t.push('<span class="tag warn">سعرها مخفي</span>');
+    if (p.review) t.push('<span class="tag warn">تحتاج مراجعة</span>');
+    if (p.offer) t.push('<span class="tag ok">عرض</span>');
+    return t.join('');
+  };
+  function list() {
+    const f = F.find((x) => x[0] === st.f)[2];
+    let r = ALL.filter(f);
+    const q = norm(st.q);
+    if (q) {
+      if (/^\d+$/.test(q)) { r = r.filter((p) => p.n === q || p.n.startsWith(q)); r.sort((a, b) => (a.n === q ? -1 : b.n === q ? 1 : 0)); }
+      else { const ws = q.split(' '); r = r.filter((p) => { const k = norm(p.name + ' ' + p.category); return ws.every((w) => k.includes(w)); }); }
+    }
+    return r;
+  }
+  function render() {
+    $('chips').innerHTML = F.map(([k, l, fn]) => `<button class="chip" data-f="${k}" aria-pressed="${st.f === k}">${l}<i class="num">${arD(ALL.filter(fn).length)}</i></button>`).join('');
+    const r = list();
+    $('count').textContent = r.length ? arD(r.length) + ' قطعة' : '';
+    $('grid').innerHTML = r.length ? r.slice(0, st.shown).map((p) => `<button class="card" data-n="${p.n}">
+      <div class="ph"><img src="${img(p)}" alt="" loading="lazy" decoding="async" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/${p.pid}.jpg'}"><span class="stamp">${arD(p.n)}</span></div>
+      <div class="tx"><div class="nm">${esc(p.name) || '<span style="color:var(--faint)">بدون اسم</span>'}</div>
+      <div class="pr">${p.price ? fmtN(p.price) + ' <small style="font-weight:400;color:var(--muted)">د.ع</small>' : '<span style="color:var(--faint);font-weight:400">بلا سعر</span>'}</div>
+      <div class="tags">${tags(p)}</div></div></button>`).join('') : '<div class="empty">ما لگينا قطعة</div>';
+    $('more').hidden = r.length <= st.shown;
+    $('roNote').hidden = !!API;
+  }
+  $('chips').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; st.f = b.dataset.f; st.shown = 60; render(); window.scrollTo({ top: 0 }); };
+  let qt; $('q').oninput = () => { clearTimeout(qt); qt = setTimeout(() => { st.q = $('q').value; st.shown = 60; render(); }, 150); };
+  $('more').onclick = () => { st.shown += 60; render(); };
+  $('grid').onclick = (e) => { const c = e.target.closest('[data-n]'); if (c) open(c.dataset.n); };
+
+  // ===== التعديل =====
+  let draft = null;
+  function open(n) {
+    const p = ALL.find((x) => x.n === n); if (!p) return;
+    st.cur = p; draft = { price: p.price || '', name: p.name, category: p.category, available: p.available, hidden: p.hidden, offer: p.offer, confirmed: p.confirmed, note: p.note };
+    $('eImg').src = img(p, true); $('eNum').textContent = 'رقم ' + arD(p.n);
+    $('ePrice').value = draft.price ? arD(draft.price) : ''; $('eName').value = draft.name; $('eNote').value = draft.note;
+    $('eOld').hidden = !p.old;
+    paint(); $('sheet').classList.add('open'); $('sheet').setAttribute('aria-hidden', 'false');
+  }
+  function paint() {
+    $('qConfirm').setAttribute('aria-pressed', draft.confirmed); $('qOut').setAttribute('aria-pressed', !draft.available);
+    $('qHide').setAttribute('aria-pressed', draft.hidden); $('qOffer').setAttribute('aria-pressed', draft.offer);
+    $('eCats').innerHTML = CATS.map((c) => `<button data-c="${c}" aria-pressed="${draft.category === c}">${c}</button>`).join('');
+    const v = toLat($('ePrice').value).replace(/[^\d]/g, '');
+    $('ePriceHint').textContent = v ? fmtN(v) + ' دينار' : 'فارغ = «السعر عند الاستفسار»';
+    $('eSave').disabled = !API;
+    $('eSave').textContent = API ? 'حفظ' : 'الحفظ مو مربوط بعد';
+  }
+  const close = () => { $('sheet').classList.remove('open'); $('sheet').setAttribute('aria-hidden', 'true'); st.cur = null; };
+  $('sheet').onclick = (e) => { if (e.target === $('sheet') || e.target.closest('[data-close]')) close(); };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  $('qConfirm').onclick = () => { draft.confirmed = !draft.confirmed; paint(); };
+  $('qOut').onclick = () => { draft.available = !draft.available; paint(); };
+  $('qHide').onclick = () => { draft.hidden = !draft.hidden; paint(); };
+  $('qOffer').onclick = () => { draft.offer = !draft.offer; paint(); };
+  $('eCats').onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) { draft.category = b.dataset.c; paint(); } };
+  $('ePrice').oninput = () => { const v = toLat($('ePrice').value).replace(/[^\d]/g, ''); $('ePrice').value = arD(v); paint(); };
+
+  $('eSave').onclick = async () => {
+    const p = st.cur; if (!p || !API) return;
+    draft.price = toLat($('ePrice').value).replace(/[^\d]/g, ''); draft.name = $('eName').value.trim(); draft.note = $('eNote').value.trim();
+    const set = {};
+    if (draft.name !== p.name) set['الاسم'] = draft.name;
+    if (draft.price !== (p.price || '')) set['السعر'] = draft.price;
+    if (draft.category !== p.category) set['التصنيف'] = draft.category;
+    if (draft.available !== p.available) set['متوفر'] = draft.available ? 'نعم' : 'لا';
+    if (draft.hidden !== p.hidden) set['مخفي'] = draft.hidden ? 'نعم' : '';
+    if (draft.offer !== p.offer) set['عرض'] = draft.offer ? 'نعم' : '';
+    if (draft.confirmed !== p.confirmed) set['تم التأكد'] = draft.confirmed ? 'نعم' : '';
+    if (draft.note !== p.note) set['ملاحظة'] = draft.note;
+    if (!Object.keys(set).length) { close(); return; }
+    $('eSave').disabled = true; $('eSave').textContent = 'جاري الحفظ…';
+    try {
+      await call({ op: 'save', n: p.n, set, img: 'https://albaron-iq.github.io/img/' + p.pid + '.jpg' });
+      Object.assign(p, { name: draft.name, price: draft.price, category: draft.category, available: draft.available, hidden: draft.hidden, offer: draft.offer, confirmed: draft.confirmed, note: draft.note });
+      if (p.confirmed) p.review = false; p.old = !p.confirmed && p.age > OLD_DAYS;
+      LOG.unshift({ t: Date.now(), who: ME.name, n: p.n, what: Object.keys(set).join('، ') });
+      close(); render(); renderStats(); renderOwner(); toast('انحفظ، ويطلع بالموقع خلال دقيقة');
+    } catch (err) {
+      toast(err.message === 'pin' ? 'الرمز تغيّر، اطلع وادخل مرة ثانية' : 'ما انحفظ، تأكد من النت وجرّب', true);
+      paint();
+    }
+  };
+
+  // ===== المتابعة =====
+  function renderStats() {
+    const vis = ALL.filter((p) => !p.hidden);
+    const c = (fn) => vis.filter(fn).length;
+    const tiles = [
+      ['lead', c(() => true), 'قطعة معروضة بالموقع', null],
+      ['act', c((p) => p.age < 7), 'انضافت آخر ٧ أيام', 'new'],
+      ['act', c((p) => p.review), 'تحتاج مراجعة', 'review'],
+      ['act', c((p) => p.old), 'سعرها مخفي (قديمة)', 'old'],
+      ['act', c((p) => !p.price), 'بلا سعر', 'noprice'],
+      ['act', c((p) => !p.available), 'خلصت', 'out'],
+      ['act', c((p) => p.offer), 'عليها عرض', 'offer'],
+      ['', c((p) => p.confirmed), 'سعرها متأكد منه', null],
+      ['act', ALL.length - vis.length, 'مخفية', 'hidden'],
+    ];
+    $('stats').innerHTML = tiles.map(([k, v, l, f]) => `<${f ? 'button' : 'div'} class="stat ${k}" ${f ? `data-go="${f}"` : ''}><span class="v">${arD(v)}</span><span class="l">${l}</span></${f ? 'button' : 'div'}>`).join('');
+    $('recent').innerHTML = vis.slice(0, 12).map((p) => `<button data-n="${p.n}"><img src="${img(p)}" alt="" loading="lazy"><span>${arD(p.n)} · ${p.age < 1 ? 'اليوم' : days(p.age)}</span></button>`).join('');
+    const cc = {}; vis.forEach((p) => { cc[p.category] = (cc[p.category] || 0) + 1; });
+    const arr = Object.entries(cc).sort((a, b) => b[1] - a[1]); const mx = arr.length ? arr[0][1] : 1;
+    $('cats').innerHTML = arr.map(([k, v]) => `<div class="row"><span class="n">${esc(k)}</span><span class="c">${arD(v)}</span><div class="track"><b style="width:${(v / mx * 100).toFixed(1)}%"></b></div></div>`).join('');
+    $('logWrap').hidden = !LOG.length;
+    $('log').innerHTML = LOG.slice(0, 20).map((l) => `<button class="row" data-n="${esc(l.n)}" style="width:100%;text-align:start"><span class="who">${esc(l.who)}</span><span class="what">${arD(esc(l.n))} · ${esc(l.what)}</span><span class="t">${ago(l.t)}</span></button>`).join('');
+  }
+  const ago = (t) => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'هسه' : m < 60 ? 'قبل ' + arD(m) + ' د' : m < 1440 ? 'قبل ' + arD(Math.round(m / 60)) + ' س' : days(m / 1440); };
+  const days = (d) => { const k = Math.max(1, Math.round(d)); return 'قبل ' + (k === 1 ? 'يوم' : k === 2 ? 'يومين' : arD(k) + (k <= 10 ? ' أيام' : ' يوم')); };
+  $('stats').onclick = (e) => { const b = e.target.closest('[data-go]'); if (!b) return; st.f = b.dataset.go; st.q = ''; $('q').value = ''; st.shown = 60; tab('parts'); render(); };
+  $('recent').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) open(b.dataset.n); };
+  $('log').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) open(b.dataset.n); };
+
+  // ===== الإدارة =====
+  function renderOwner() {
+    const owner = ME && ME.role === 'owner';
+    $('ownerTab').hidden = !owner; if (!owner) return;
+    const L = [
+      ['الموقع', 'albaron-iq.github.io', 'https://albaron-iq.github.io/', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'],
+      ['جدول التعديلات', 'Google Sheets', 'https://docs.google.com/spreadsheets/d/1K3RmhOw2mrDjjgQuzSx-slGHVxdFxt8kQ2Cnx4IdjXM/edit', '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>'],
+      ['صفحة الفيسبوك', 'السنك كروب', 'https://www.facebook.com/profile.php?id=61579282667448', '<path d="M15 3h-2a4 4 0 0 0-4 4v3H7v4h2v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2z"/>'],
+      ['ملفات الموقع', 'GitHub', 'https://github.com/albaron-iq/albaron-iq.github.io', '<path d="M4 4h6l2 2h8v14H4z"/>'],
+    ];
+    $('links').innerHTML = L.map(([t, s, u, d]) => `<a class="lk" href="${u}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg><span><b>${t}</b><small>${s}</small></span></a>`).join('');
+    const wk = {}; LOG.filter((l) => Date.now() - l.t < 7 * 864e5).forEach((l) => { wk[l.who] = (wk[l.who] || 0) + 1; });
+    const ar = Object.entries(wk).sort((a, b) => b[1] - a[1]);
+    $('people').innerHTML = ar.length ? ar.map(([k, v]) => `<div class="row"><span class="n">${esc(k)}</span><span class="c">${arD(v)} تعديل</span></div>`).join('') : '<div class="row"><span class="c">ماكو تعديلات هذا الأسبوع</span></div>';
+  }
+
+  // ===== عام =====
+  function tab(t) {
+    st.tab = t;
+    document.querySelectorAll('.tabs [data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === t));
+    ['parts', 'stats', 'owner'].forEach((k) => { $('tab-' + k).hidden = k !== t; });
+    window.scrollTo({ top: 0 });
+  }
+  document.querySelector('.tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) tab(b.dataset.tab); };
+  let tt; function toast(m, bad) { const el = $('toast'); el.textContent = m; el.classList.toggle('bad', !!bad); el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2800); }
+
+  function start() {
+    $('login').hidden = true; $('app').hidden = false;
+    $('whoName').textContent = ME.name;
+    load().catch(() => { $('sync').textContent = 'ما گدرنا نحمّل، حدّث الصفحة'; });
+  }
+  // ===== التثبيت كتطبيق =====
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let deferred = null;
+  const showInst = (on) => document.querySelectorAll('[data-install]').forEach((b) => { b.hidden = !on; });
+  if (!standalone && isIOS) showInst(true);
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; if (!standalone) showInst(true); });
+  window.addEventListener('appinstalled', () => { deferred = null; showInst(false); toast('انضافت اللوحة للشاشة الرئيسية'); });
+  document.addEventListener('click', async (e) => {
+    if (!e.target.closest('[data-install]')) return;
+    if (deferred) { deferred.prompt(); const r = await deferred.userChoice; if (r.outcome === 'accepted') showInst(false); deferred = null; }
+    else $('ios').hidden = false;
+  });
+  $('iosOk').onclick = () => { $('ios').hidden = true; };
+  $('ios').onclick = (e) => { if (e.target === $('ios')) $('ios').hidden = true; };
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+  if (ME && (ME.pin || !API)) start(); else $('login').hidden = false;
+})();
+</script>
+<script>
+/* حركة خفيفة للوحة: البطاقات تطلع بالتتابع لما تنرسم */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.documentElement.classList.add('js-motion');
+  const tag = (root) => root.querySelectorAll('.card:not([data-i])').forEach((c, i) => { c.dataset.i = i; c.style.setProperty('--i', i % 12); });
+  new MutationObserver((ms) => ms.forEach((m) => m.target.classList && m.target.classList.contains('grid') && tag(m.target))).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+</body>
+</html>
