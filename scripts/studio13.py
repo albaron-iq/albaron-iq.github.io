@@ -9,7 +9,76 @@ import studio as S0
 S0.VER = 13
 _src = inspect.getsource(S0.text_boxes).replace('pn = any(v >= 250 and v % 250 == 0 for v in num)', 'pn = any(250 <= v <= 900000 and v % 50 == 0 for v in num)')
 exec(_src, S0.__dict__)
-from studio import sticker_mask, merge_boxes, tag, backdrop, font, ard, NAVY, seg
+from studio import sticker_mask, merge_boxes, backdrop, font, ard, NAVY, seg as _seg0
+import hashlib, json, time, glob
+# القطع القديمة (أكثر من ٦٠ يوم وما متأكد منها): load_rows يعلّم عليها
+_lr = inspect.getsource(S0.load_rows).replace("rows.append({'n': n, 'pid': pid, 'name': name, 'price': money(price)})", "rows.append({'n': n, 'pid': pid, 'name': name, 'price': money(price), 'old': old})")
+assert "'old': old" in _lr
+exec(_lr, S0.__dict__)
+YEL = S0.YEL
+WA_SHOW = '0771 000 0852'  # واتساب السنك كروب
+ASK = False  # True = نسخة بلا سعر: «اسأل عن السعر» ويا رقم الواتساب
+
+
+# نفس قص الخلفية ونفس قراءة الصورة للنسختين (حتى ما يتكرر الشغل الثقيل)
+_memo = {}
+def _key(im):
+    return hashlib.md5(im.tobytes()).hexdigest() + str(im.size)
+def seg(im):
+    k = 'seg' + _key(im)
+    if k not in _memo:
+        _memo[k] = _seg0(im)
+    return _memo[k]
+def _tb(im):
+    k = 'tb' + _key(im)
+    if k not in _memo:
+        _memo[k] = S0.text_boxes(im)
+    return _memo[k]
+
+
+def tag_ask(img, box, name, shadow=True):
+    """نفس الملصق الموحد بس بدل السعر: «اسأل عن السعر» ويا رقم الواتساب"""
+    d = ImageDraw.Draw(img)
+    x0, y0, x1, y1 = [int(v) for v in box]; H = y1 - y0; W = x1 - x0
+    r = max(4, min(24, H // 3))
+    if shadow:
+        sh = Image.new('L', img.size, 0); ImageDraw.Draw(sh).rounded_rectangle((x0, y0 + 5, x1, y1 + 5), r, fill=60)
+        img.paste((20, 30, 60), mask=sh.filter(ImageFilter.GaussianBlur(8)))
+    bw = 3 if H > 60 else 2
+    d.rounded_rectangle((x0, y0, x1, y1), r, fill=(255, 255, 255), outline=YEL, width=bw)
+    pad = max(3, int(min(H, W) * 0.09))
+    stacked = W < 2.6 * H
+    l1, l2 = 'اسأل عن السعر', WA_SHOW
+    def fit(txt, maxw, maxh, wgt, ltr=False):
+        for sz in range(int(maxh), 6, -1):
+            f = font(sz, wgt)
+            if d.textlength(txt, font=f, direction='ltr' if ltr else 'rtl') <= maxw:
+                return f
+        return font(7, wgt)
+    if stacked:
+        ph = int((H - 2 * pad) * 0.5); nb = (x0 + pad, y0 + pad, x1 - pad, y1 - pad - ph - max(2, pad // 2))
+        pb = (x0 + pad, y1 - pad - ph, x1 - pad, y1 - pad)
+    else:
+        pw = 0.46 * W
+        pb = (x0 + pad, y0 + pad, x0 + pad + pw, y1 - pad); nb = (pb[2] + pad, y0 + pad, x1 - pad, y1 - pad)
+    bwid, bh = pb[2] - pb[0], pb[3] - pb[1]
+    d.rounded_rectangle(pb, max(3, min(18, int(bh / 3))), fill=NAVY)
+    f1 = fit(l1, bwid - 24, bh * 0.36, 'Bold'); f2 = fit(l2, bwid - 24, bh * 0.3, 'SemiBold', ltr=True)
+    cx = (pb[0] + pb[2]) / 2
+    d.text((cx, pb[1] + bh * 0.33), l1, font=f1, fill=YEL, anchor='mm', direction='rtl')
+    d.text((cx, pb[1] + bh * 0.72), l2, font=f2, fill=(255, 255, 255), anchor='mm', direction='ltr')
+    nh = nb[3] - nb[1]
+    f, size, ls = S0.fit_lines(d, name, nb[2] - nb[0], nh, top=max(10, min(52, int(nh * 0.8))), low=9)
+    lh = int(size * 1.3); cy = (nb[1] + nb[3]) / 2; top = cy - lh * (len(ls) - 1) / 2
+    ax = (nb[0] + nb[2]) / 2 if stacked else nb[2]
+    for i, l in enumerate(ls):
+        d.text((ax, top + i * lh), l, font=f, fill=NAVY, anchor='mm' if stacked else 'rm', direction='rtl')
+
+
+def tag(img, box, name, price, shadow=True):
+    if ASK:
+        return tag_ask(img, box, name, shadow)
+    return S0.tag(img, box, name, price, shadow)
 text_boxes = S0.text_boxes
 
 S = 900; F = S - 72; fx = fy = 36; TAGH = 150
@@ -251,7 +320,7 @@ def make_poster(row, im, al):
 def make(row):
     im = Image.open(f"img/{row['pid']}.jpg").convert('RGB'); im.thumbnail((1100, 1100), Image.LANCZOS)
     rgb = np.asarray(im); H, W = rgb.shape[:2]
-    pills = sticker_mask(rgb); tb = text_boxes(im)
+    pills = sticker_mask(rgb); tb = _tb(im)
     if is_poster(rgb):
         a0 = np.asarray(Image.fromarray(seg(im)).resize((W, H)))
         alp, whyp = poster_cut(im, rgb, a0, tb)
@@ -331,5 +400,70 @@ def make(row):
 
 S0.make = make
 
+
+def main():
+    """مثل studio.main، بس القطعة القديمة تطلع إلها نسختين:
+    studio/ بالسعر (للكتالوج) و studio_n/ بلا سعر «اسأل عن السعر» (للموقع).
+    بصمة القطعة القديمة تنتهي بـ n حتى الموقع يعرف أكو إلها نسخة بلا سعر."""
+    global ASK
+    for dd in ('studio', 'studio_t', 'studio_n', 'studio_nt'):
+        os.makedirs(dd, exist_ok=True)
+    if os.environ.get('STUDIO_MERGE'):
+        man = json.load(open('data/studio.json')) if os.path.exists('data/studio.json') else {}
+        for f in glob.glob('data/studio_shard_*.json'):
+            man.update(json.load(open(f))); os.remove(f)
+        json.dump(man, open('data/studio.json', 'w')); print('merged', len(man)); return
+    shard, shards = int(os.environ.get('SHARD', '0')), int(os.environ.get('SHARDS', '1'))
+    man = json.load(open('data/studio.json')) if os.path.exists('data/studio.json') else {}
+    rows = S0.load_rows()
+    if S0.ONLY:
+        rows = [r for r in rows if r['n'] in S0.ONLY or r['pid'] in S0.ONLY]
+    todo = []; seen = set()
+    for r in rows:
+        h = hashlib.md5(f"{S0.VER}|{r['name']}|{r['price']}|{r['n']}".encode()).hexdigest()[:10]
+        if r['old']:
+            h = hashlib.md5(f"{S0.VER}|{r['name']}|{r['price']}|{r['n']}|ask".encode()).hexdigest()[:10] + 'n'
+        if r['pid'] in seen:
+            continue
+        seen.add(r['pid'])
+        need = man.get(r['pid']) != h or not os.path.exists(f"studio/{r['pid']}.jpg") or (r['old'] and not os.path.exists(f"studio_n/{r['pid']}.jpg"))
+        if need and os.path.exists(f"img/{r['pid']}.jpg"):
+            todo.append((r, h))
+    todo = todo[shard::shards]
+    mine = {}; out_man = f'data/studio_shard_{shard}.json' if shards > 1 else 'data/studio.json'
+    def save():
+        if shards > 1:
+            json.dump(mine, open(out_man, 'w'))
+        else:
+            man.update(mine); json.dump(man, open(out_man, 'w'))
+    def put(out, a, b, pid):
+        out.save(f"{a}/{pid}.jpg", 'JPEG', quality=84, optimize=True, progressive=True)
+        out.resize((450, 450), Image.LANCZOS).save(f"{b}/{pid}.jpg", 'JPEG', quality=80, optimize=True, progressive=True)
+    print('studio todo', len(todo), 'old', sum(1 for r, _ in todo if r['old']), 'shard', shard, '/', shards); t0 = time.time(); done = 0
+    for r, h in todo[:S0.LIMIT]:
+        if time.time() - t0 > S0.BUDGET:
+            print('time budget reached'); break
+        try:
+            ASK = False; out = make(r)
+            out2 = None
+            if r['old']:
+                ASK = True; out2 = make(r)
+        except Exception as e:
+            print('ERR', r['pid'], e); continue
+        finally:
+            ASK = False; _memo.clear()
+        put(out, 'studio', 'studio_t', r['pid'])
+        if out2 is not None:
+            put(out2, 'studio_n', 'studio_nt', r['pid'])
+        mine[r['pid']] = h; done += 1
+        print(r['n'], r.get('mode'), 'old' if r['old'] else '', flush=True)
+        if done % 25 == 0:
+            print('done', done, int(time.time() - t0), flush=True); save()
+    save()
+    print('studio done', done, 'left', len(todo) - done)
+    if len(todo) - done > 0:
+        open('studio_left.txt', 'w').write(str(len(todo) - done))
+
+
 if __name__ == '__main__':
-    S0.main()
+    main()

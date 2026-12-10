@@ -75,9 +75,12 @@
   // ===== الصور =====
   let NOP = new Set(), OLDP = new Set();
   const masked = (x) => OLDP.has(String(x)) && NOP.has(String(x));
-  let STUDIO = new Set();
+  let STUDIO = new Set(), STUDIO_N = new Set();
   const IMG0 = (x, size) => { const m = masked(x); return (size === 'big' ? (m ? 'nop/' : 'img/') : size === 'mid' ? (m ? 'nopt/' : 'thumb/') : (m ? 'tinyn/' : 'tiny/')) + x + '.jpg'; };
-  const IMG = (x, size) => STUDIO.has(String(x)) ? (size === 'big' ? 'studio/' : 'studio_t/') + x + '.jpg' : IMG0(x, size);
+  // القطعة القديمة: صورتها بلا سعر («اسأل عن السعر»)، وما نعرض أبداً الصورة الموحدة اللي بيها السعر
+  const isSt = (x) => { x = String(x); return OLDP.has(x) ? STUDIO_N.has(x) : STUDIO.has(x); };
+  const IMG = (x, size) => { x = String(x); if (OLDP.has(x)) return STUDIO_N.has(x) ? (size === 'big' ? 'studio_n/' : 'studio_nt/') + x + '.jpg' : IMG0(x, size);
+    return STUDIO.has(x) ? (size === 'big' ? 'studio/' : 'studio_t/') + x + '.jpg' : IMG0(x, size); };
   const img = (x, size, w, h) => `<img src="${IMG(x, size)}" alt="" loading="lazy" decoding="async"${w ? ` width="${w}" height="${h}"` : ''} onerror="var s=this.dataset.s|0;this.dataset.s=s+1;if(s==0)this.src='${IMG0(x, 'tiny')}';else if(s==1)this.src='${IMG0(x, 'mid')}';else this.style.visibility='hidden'">`;
 
   // ===== البيانات =====
@@ -113,7 +116,8 @@
     const [items, edits, dj, nop, sheet, ...parts] = await Promise.all([get('data/items.json'), get('data/edits.json').catch(() => ({})), get('data/dups.json').catch(() => ({})), get('data/nop.json').catch(() => []), sheetP,
       ...Array.from({ length: PARTS }, (_, i) => get(`data/parts/part_${String(i + 1).padStart(2, '0')}.json`).catch(() => []))]);
     dups = dj; NOP = new Set(nop.map(String));
-    STUDIO = new Set(Object.keys(await fetch('data/studio.json?t=' + Math.floor(Date.now() / 6e5)).then((r) => r.json()).catch(() => ({}))));
+    const sj = await fetch('data/studio.json?t=' + Math.floor(Date.now() / 6e5)).then((r) => r.json()).catch(() => ({}));
+    STUDIO = new Set(Object.keys(sj)); STUDIO_N = new Set(Object.keys(sj).filter((k) => String(sj[k]).endsWith('n')));
     fetch('data/voice.json?t=' + Date.now()).then((r) => r.json()).then((j) => { VOICE = j || {}; }).catch(() => {});
     const pid = {}; items.forEach((it) => { pid[it.n] = it.pid; });
     if (sheet) {
@@ -200,7 +204,7 @@
   const ctrl = (p) => !p.available ? `<a class="addb ask" href="https://wa.me/${WA}?text=${encodeURIComponent('السلام عليكم، متى ترجع ' + p.name + ' (رقم ' + p.id + ')؟')}" target="_blank" rel="noopener">اسأل عنها</a>`
     : cart[p.id] ? `<span class="step"><button data-inc="${p.id}" aria-label="زيد">${ico(I.plus, 2)}</button><span>${arD(cart[p.id])} بالسلة</span><button data-dec="${p.id}" aria-label="نقّص">${ico(I.minus, 2)}</button></span>`
     : `<button class="addb" data-add="${p.id}">${ico(I.plus, 2.2)}أضف للسلة</button>`;
-  const card = (p) => `<article class="card${p.available ? '' : ' oos'}${STUDIO.has(p.pid) ? ' st' : ''}" data-card="${p.id}">
+  const card = (p) => `<article class="card${p.available ? '' : ' oos'}${isSt(p.pid) ? ' st' : ''}" data-card="${p.id}">
     <button class="ph" data-open="${p.id}" aria-label="${esc(p.name)}">${img(p.pid, 'tiny', 360, 360)}${p.available ? (p.offer ? '<span class="tag off">عرض</span>' : '') : '<span class="tag out">نفد</span>'}</button>
     <div class="tx"><span class="ct">${esc(SHORT[p.category] || p.category)} · رقم ${arD(p.id)}</span><button class="nm" data-open="${p.id}">${esc(p.name)}</button>${priceTag(p)}<div class="bot">${ctrl(p)}</div></div></article>`;
 

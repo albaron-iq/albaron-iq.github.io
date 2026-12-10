@@ -1,5 +1,6 @@
 name: studio
 # صور المتجر الموحدة (studio/): خلفية موحدة + ملصق جديد بالاسم والسعر
+# القطع القديمة (أكثر من ٦٠ يوم وما متأكد منها) إلها نسخة ثانية بلا سعر (studio_n/) يعرضها الموقع
 # ١٢ عامل يشتغلون سوا، كل واحد على جزء من الصور، وبالأخير تندمج النتائج
 on:
   push:
@@ -46,13 +47,15 @@ jobs:
         run: |
           rm -f studio_left.txt
           python scripts/studio13.py | tee studio.log | grep -v -E '^[0-9]+ ' | tail -20
-          mkdir -p out/studio out/studio_t out/data
+          mkdir -p out/studio out/studio_t out/studio_n out/studio_nt out/data
           python - <<'PY'
           import json, shutil, os
           f = 'data/studio_shard_${{ matrix.shard }}.json'
           m = json.load(open(f)) if os.path.exists(f) else {}
           for p in m:
               shutil.copy(f'studio/{p}.jpg', f'out/studio/{p}.jpg'); shutil.copy(f'studio_t/{p}.jpg', f'out/studio_t/{p}.jpg')
+              if os.path.exists(f'studio_n/{p}.jpg'):  # القطع القديمة: نسخة بلا سعر
+                  shutil.copy(f'studio_n/{p}.jpg', f'out/studio_n/{p}.jpg'); shutil.copy(f'studio_nt/{p}.jpg', f'out/studio_nt/{p}.jpg')
           if os.path.exists(f): shutil.copy(f, 'out/' + f)
           if os.path.exists('studio_left.txt'): shutil.copy('studio_left.txt', 'out/data/left_${{ matrix.shard }}.txt')
           print('shard files', len(m))
@@ -81,7 +84,8 @@ jobs:
           STUDIO_MERGE=1 python3 scripts/studio13.py
           git config user.name "albaron-bot"
           git config user.email "albaron-bot@users.noreply.github.com"
-          git add -A studio studio_t data/studio.json
+          mkdir -p studio_n studio_nt
+          git add -A studio studio_t studio_n studio_nt data/studio.json
           if ! git diff --cached --quiet; then git commit -q -m "صور المتجر الموحدة" && git pull --rebase -q && git push -q; fi
       - name: catalog PDF (لما تخلص كل الصور)
         run: |
