@@ -75,11 +75,13 @@
   // ===== الصور =====
   let NOP = new Set(), OLDP = new Set();
   const masked = (x) => OLDP.has(String(x)) && NOP.has(String(x));
-  let STUDIO = new Set(), STUDIO_N = new Set();
+  let STUDIO = new Set(), STUDIO_N = new Set(), QOLD = new Set();
   const IMG0 = (x, size) => { const m = masked(x); return (size === 'big' ? (m ? 'nop/' : 'img/') : size === 'mid' ? (m ? 'nopt/' : 'thumb/') : (m ? 'tinyn/' : 'tiny/')) + x + '.jpg'; };
   // القطعة القديمة: صورتها بلا سعر («اسأل عن السعر»)، وما نعرض أبداً الصورة الموحدة اللي بيها السعر
-  const isSt = (x) => { x = String(x); return OLDP.has(x) ? STUDIO_N.has(x) : STUDIO.has(x); };
-  const IMG = (x, size) => { x = String(x); if (OLDP.has(x)) return STUDIO_N.has(x) ? (size === 'big' ? 'studio_n/' : 'studio_nt/') + x + '.jpg' : IMG0(x, size);
+  // QOLD = صور بقى بيها الملصق القديم ظاهر (من الفحص)؛ للقطعة القديمة نرجع لصورتها المخفي سعرها
+  const nOk = (x) => STUDIO_N.has(x) && !QOLD.has(x);
+  const isSt = (x) => { x = String(x); return OLDP.has(x) ? nOk(x) : STUDIO.has(x); };
+  const IMG = (x, size) => { x = String(x); if (OLDP.has(x)) return nOk(x) ? (size === 'big' ? 'studio_n/' : 'studio_nt/') + x + '.jpg' : IMG0(x, size);
     return STUDIO.has(x) ? (size === 'big' ? 'studio/' : 'studio_t/') + x + '.jpg' : IMG0(x, size); };
   const img = (x, size, w, h) => `<img src="${IMG(x, size)}" alt="" loading="lazy" decoding="async"${w ? ` width="${w}" height="${h}"` : ''} onerror="var s=this.dataset.s|0;this.dataset.s=s+1;if(s==0)this.src='${IMG0(x, 'tiny')}';else if(s==1)this.src='${IMG0(x, 'mid')}';else this.style.visibility='hidden'">`;
 
@@ -118,6 +120,8 @@
     dups = dj; NOP = new Set(nop.map(String));
     const sj = await fetch('data/studio.json?t=' + Math.floor(Date.now() / 6e5)).then((r) => r.json()).catch(() => ({}));
     STUDIO = new Set(Object.keys(sj)); STUDIO_N = new Set(Object.keys(sj).filter((k) => String(sj[k]).endsWith('n')));
+    const qa = await fetch('data/qa.json?t=' + Math.floor(Date.now() / 6e5)).then((r) => r.json()).catch(() => ({}));
+    QOLD = new Set(Object.entries((qa && qa.bad) || {}).filter(([, v]) => (v.flags || []).includes('old')).map(([k]) => k));
     fetch('data/voice.json?t=' + Date.now()).then((r) => r.json()).then((j) => { VOICE = j || {}; }).catch(() => {});
     const pid = {}; items.forEach((it) => { pid[it.n] = it.pid; });
     if (sheet) {
