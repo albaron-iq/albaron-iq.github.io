@@ -99,10 +99,166 @@ def safe_cut(rgb, a, stick):
     return al, 'ok'
 
 
+def is_poster(rgb):
+    """بوستر البارون: خلفية مارونية مصممة بيها الاسم والسعر بخط كبير"""
+    im = np.asarray(Image.fromarray(rgb).resize((120, 120))).astype(int)
+    b = np.concatenate([im[:8].reshape(-1, 3), im[-8:].reshape(-1, 3), im[:, :8].reshape(-1, 3), im[:, -8:].reshape(-1, 3)])
+    r, g, bb = b[:, 0], b[:, 1], b[:, 2]
+    return ((r > 70) & (r < 200) & (g < 70) & (bb < 80) & (r > 1.8 * g)).mean() > 0.5
+
+
+def price_text_left(img):
+    """هل بعده سعر مكتوب؟ (كلمة السعر/دينار/د ع، أو رقم سعر بسطر عربي بدون رموز قطعة لاتينية)"""
+    import re, subprocess, tempfile
+    with tempfile.NamedTemporaryFile(suffix='.png') as tf:
+        img.save(tf.name)
+        try:
+            t = subprocess.run(['tesseract', tf.name, '-', '-l', 'ara+eng', '--psm', '6'], capture_output=True, text=True, timeout=90).stdout
+            t11 = subprocess.run(['tesseract', tf.name, '-', '-l', 'ara+eng', '--psm', '11'], capture_output=True, text=True, timeout=90).stdout
+        except Exception:
+            return False
+    if re.search(r'السعر|دينار|(?<![\w])د\s?\.?\s?ع(?![\w])', t11):
+        return True
+    t = t.translate(str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789'))
+    for line in t.splitlines():
+        if re.search(r'السعر|دينار|(?<![\w])د\s?\.?\s?ع(?![\w])', line):
+            return True
+        if re.search(r'[A-Za-z]', line):
+            continue  # رقم قطعة (25500 2B000) مو سعر
+        for v in re.findall(r'(?<![\d.,])\d{3,6}(?![\d.,])', line):
+            if 250 <= int(v) <= 900000 and int(v) % 250 == 0 and re.search(r'[؀-ۿ]', line):
+                return True
+    return False
+
+
+def poster_cut(im, rgb, a, tb):
+    """نشيل الخلفية المارونية ويه كل الكتابة اللي عليها؛ القطعة لازم تبقى كاملة وإلا نرجع None"""
+    H, W = a.shape
+    m = a > 128
+    k = np.ones((3, 3), bool)
+    r, g, b = rgb[..., 0].astype(int), rgb[..., 1].astype(int), rgb[..., 2].astype(int)
+    # الكتابة: كلمات OCR (عربي/أرقام) + الخط المزخرف (أسود أو أبيض) الملاصق إلها
+    txt = np.zeros_like(m)
+    for bx, _ in tb:
+        x0, y0, x1, y1 = bx; ph = int(0.6 * (y1 - y0)) + 6
+        txt[max(0, y0 - ph):y1 + ph, max(0, x0 - ph):x1 + ph] = True
+    dt = ndimage.distance_transform_edt(m)
+    lab, n = ndimage.label(m)
+    if n == 0:
+        return None, 'empty'
+    sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+    big = int(np.argmax(sizes)) + 1
+    thick = max(8, 0.018 * min(H, W))
+    sat = rgb.max(2).astype(int) - rgb.min(2).astype(int)
+    keep = np.zeros(n + 1, bool); keep[big] = True
+    texty = np.zeros_like(m)  # مكونات انشالت لأنها كتابة البوستر (ما تدخل بفحص الأمان)
+    sl = ndimage.find_objects(lab)
+    for i in range(n):
+        if i + 1 == big:
+            continue
+        comp = lab[sl[i]] == i + 1
+        area = comp.sum()
+        if area < 0.0008 * H * W:
+            continue  # نقط صغيرة
+        ys, xs = sl[i]
+        ontxt = txt[sl[i]][comp].mean()
+        cdt = dt[sl[i]][comp].max()
+        band = ys.stop < 0.34 * H or ys.start > 0.72 * H  # مكان العنوان أو السعر بالبوستر
+        gray = sat[sl[i]][comp].mean() < 45  # الخط المزخرف أسود أو أبيض
+        fill = comp.mean()  # الكتابة خطوط متفرقة؛ القطعة كتلة مليانة
+        strokes = gray and cdt < 2.2 * thick and area < 0.25 * sizes[big - 1] and (fill < 0.5 or area < 0.04 * sizes[big - 1])
+        tiny = gray and area < 0.004 * H * W and cdt < 2.2 * thick  # حرف منفرد بقى من الخط المزخرف
+        hh, ww = ys.stop - ys.start, xs.stop - xs.start
+        line = gray and ((hh < 0.03 * H and ww > 0.2 * W) or (ww < 0.03 * W and hh > 0.2 * H))  # خط إطار/تزيين
+        if (strokes and (ontxt > 0.4 or band)) or tiny or line:
+            texty[sl[i]] |= comp
+            continue
+        keep[i + 1] = True
+    pm = keep[lab]
+    if pm.mean() < 0.03:
+        return None, 'small'
+    # الأجزاء اللي فاتت أداة القص (لونها مو ماروني وملاصقة للقطعة) نرجعها للقطعة
+    redish0 = ((r > 1.25 * g) & (r > 1.2 * b) & (r > 50)) | ((np.maximum(np.maximum(r, g), b) < 90) & (r >= g + 6) & (r >= b))
+    cand = ~redish0 & ~ndimage.binary_dilation(txt | texty, k, iterations=6)
+    cand = ndimage.binary_opening(cand, k, iterations=1)
+    l4, n4 = ndimage.label(cand)
+    if n4:
+        touch = np.unique(l4[ndimage.binary_dilation(pm, k, iterations=3) & (l4 > 0)])
+        sl4 = ndimage.find_objects(l4)
+        strip = [i for i in range(1, n4 + 1) if (sl4[i - 1][0].stop - sl4[i - 1][0].start < 0.03 * H and sl4[i - 1][1].stop - sl4[i - 1][1].start > 0.2 * W) or (sl4[i - 1][1].stop - sl4[i - 1][1].start < 0.03 * W and sl4[i - 1][0].stop - sl4[i - 1][0].start > 0.2 * H)]
+        touch = np.setdiff1d(touch, strip)  # خط طويل رفيع (ظل أو إطار) مو جزء من القطعة
+        pm = pm | np.isin(l4, touch)
+        a = np.maximum(a, (pm * 255).astype(np.uint8))
+    # فحص الأمان: كل شي انشال (برا الكتابة) لازم يكون لون الخلفية المارونية أو شعارها الفاتح
+    gone = ~ndimage.binary_dilation(pm, k, iterations=3) & ~ndimage.binary_dilation(txt | texty, k, iterations=4)
+    # الشعار المائي فاتح شوية من الماروني: نعتبر أي لون أحمر غامق خلفية
+    # الظل على الماروني غامق بس لونه مايل للأحمر؛ البلاستك الأسود محايد (ما ينحسب خلفية)
+    redish = ((r > 1.25 * g) & (r > 1.2 * b) & (r > 50)) | ((np.maximum(np.maximum(r, g), b) < 90) & (r >= g + 6) & (r >= b))
+    odd = gone & ~redish
+    odd = ndimage.binary_opening(odd, k, iterations=3)
+    l3, n3 = ndimage.label(odd)
+    if n3:
+        s3 = ndimage.sum(np.ones_like(l3), l3, range(1, n3 + 1))
+        if s3.max() > 0.002 * H * W:
+            return None, f'lost={s3.max() / (H * W):.3f}'
+    # إطار أسود على حافة الصورة (شريط كامل العرض) مو جزء من القطعة
+    dk = rgb.max(2) < 60
+    for rows in (range(H), range(H - 1, -1, -1)):
+        for y in rows:
+            if dk[y].mean() < 0.8:
+                break
+            pm[y] = False
+    for cols in (range(W), range(W - 1, -1, -1)):
+        for x in cols:
+            if dk[:, x].mean() < 0.8:
+                break
+            pm[:, x] = False
+    al = np.where(pm, np.maximum(a, (ndimage.binary_fill_holes(pm) * 255).astype(np.uint8)), 0).astype(np.uint8)
+    # تأكيد أخير: نقرا القطعة بعد القص؛ إذا بعده بيها سعر مكتوب (الكتابة لازگة بالقطعة) نرجع للطريقة العادية
+    chk = Image.new('RGB', im.size, (255, 255, 255)); chk.paste(im, (0, 0), Image.fromarray(al))
+    if price_text_left(chk):
+        return None, 'price-left'
+    return al, 'ok'
+
+
+def make_poster(row, im, al):
+    """القطعة بس، بنص الصورة على الخلفية الموحدة، والملصق الموحد بالأسفل"""
+    cut = im.convert('RGBA'); cut.putalpha(Image.fromarray(al))
+    bb = Image.fromarray(al).point(lambda v: 255 if v > 128 else 0).getbbox()
+    p = cut.crop(bb)
+    areaw, areah = F - 110, F - TAGH - 110
+    k = min(areaw / p.width, areah / p.height, 1.6)
+    p = p.resize((max(1, int(p.width * k)), max(1, int(p.height * k))), Image.LANCZOS)
+    frame = backdrop(F, F)
+    px = (F - p.width) // 2; py = 55 + (areah - p.height) // 2
+    sh = Image.new('L', (F, F), 0); sh.paste(p.getchannel('A').point(lambda v: 70 if v > 128 else 0), (px + 6, py + 12))
+    frame.paste((40, 50, 80), mask=sh.filter(ImageFilter.GaussianBlur(14)))
+    frame.paste(p, (px, py), p)
+    canvas = Image.new('RGB', (S, S), (243, 245, 248))
+    shf = Image.new('L', (S, S), 0); ImageDraw.Draw(shf).rounded_rectangle((fx, fy + 6, fx + F, fy + F + 6), 30, fill=45)
+    canvas.paste((30, 40, 70), mask=shf.filter(ImageFilter.GaussianBlur(12)))
+    mk2 = Image.new('L', (F, F), 0); ImageDraw.Draw(mk2).rounded_rectangle((0, 0, F - 1, F - 1), 30, fill=255)
+    canvas.paste(frame, (fx, fy), mk2)
+    tag(canvas, (fx + 24, fy + F - 24 - TAGH, fx + F - 24, fy + F - 24), row['name'], row['price'])
+    d = ImageDraw.Draw(canvas); fr = font(24, 'SemiBold'); t = 'رقم ' + ard(row['n'])
+    w = d.textlength(t, font=fr, direction='rtl') + 28
+    bx = (fx + F - 16 - w, fy + 16, fx + F - 16, fy + 58)
+    d.rounded_rectangle(bx, 21, fill=NAVY)
+    d.text(((bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2), t, font=fr, fill=(255, 255, 255), anchor='mm', direction='rtl')
+    return canvas
+
+
 def make(row):
     im = Image.open(f"img/{row['pid']}.jpg").convert('RGB'); im.thumbnail((1100, 1100), Image.LANCZOS)
     rgb = np.asarray(im); H, W = rgb.shape[:2]
     pills = sticker_mask(rgb); tb = text_boxes(im)
+    if is_poster(rgb):
+        a0 = np.asarray(Image.fromarray(seg(im)).resize((W, H)))
+        alp, whyp = poster_cut(im, rgb, a0, tb)
+        if alp is not None:
+            row['mode'] = 'poster (ok)'
+            return make_poster(row, im, alp)
+        row['poster_fail'] = whyp
     # ملصق المحل الغامق أسود/رمادي؛ الصندوق الغامق الملوّن (علبة زرگة مثلاً) مو ملصق
     def neutral(b):
         reg = rgb[b[1]:b[3], b[0]:b[2]].astype(int); mx = reg.max(2); mn = reg.min(2); dk = mx < 90
