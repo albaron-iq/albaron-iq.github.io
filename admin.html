@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>لوحة البارون</title>
-<meta name="theme-color" content="#0F0E0C">
+<meta name="theme-color" content="#0A2450">
 <link rel="manifest" href="admin.webmanifest">
 <link rel="icon" href="admin-icon-192.png">
 <link rel="apple-touch-icon" href="admin-icon-192.png">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F4F2EE;--card:#FFFFFF;--ink:#1B1813;--muted:#7C7466;--faint:#A39B8D;--line:#E7E1D6;--soft:#F0ECE5;--gold:#C9A45C;--goldd:#8E6D2E;--onyx:#0F0E0C;--ok:#1F7A4D;--ok-bg:#E5F2EA;--bad:#A23B2A;--bad-bg:#F7E6E2;--warn:#6E5323;--warn-bg:#F6EEDC;--r:14px}
 *{box-sizing:border-box}
@@ -180,6 +180,120 @@ main{max-width:1100px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-ins
 .toast.on{opacity:1;transform:none}
 .toast.bad{background:var(--bad)}
 .note{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:12px 16px;font-size:14px;margin-top:16px}
+
+/* ===== النسخة الجديدة: نفس هوية المتجر (كحلي وأصفر) + حركة خفيفة، بدون تغيير بطريقة الشغل ===== */
+:root{--bg:#F3F5F8;--card:#FFFFFF;--ink:#14213D;--muted:#5F6878;--faint:#9AA1AE;--line:#E3E6EC;--soft:#EEF1F6;
+  --gold:#FFC400;--goldd:#B08800;--onyx:#0E2F63;--r:12px;--e-out:cubic-bezier(.16,1,.3,1);--e-pop:cubic-bezier(.34,1.56,.64,1)}
+html,body{font-family:"Cairo",system-ui,sans-serif}
+:focus-visible{outline:3px solid rgba(255,196,0,.8);outline-offset:2px}
+.top{background:linear-gradient(90deg,#0A2450,#0E2F63 60%,#1D4B8F);box-shadow:0 2px 12px rgba(10,36,80,.25)}
+.top b{font-weight:800}.top small{color:#C9D3E6}
+.top .who{color:#DCE3F0}.top .who button{color:#fff;border-color:rgba(255,255,255,.25)}
+.top .who button.ins{border-color:rgba(255,196,0,.6);color:var(--gold)}
+.tabs button{transition:background-color .2s,color .2s,transform .15s var(--e-out)}
+.tabs button:active{transform:scale(.95)}
+.tabs button[aria-selected=true]{background:#FFF4CC;color:var(--ink)}
+.tabs button[aria-selected=true] svg{color:var(--onyx)}
+.search{border-radius:10px;transition:border-color .15s,box-shadow .15s}
+.search:focus-within{border-color:var(--onyx);box-shadow:0 0 0 3px rgba(14,47,99,.12)}
+.chip{transition:background-color .15s,color .15s,transform .15s var(--e-out)}
+.chip:active{transform:scale(.95)}
+.chip[aria-pressed=true]{background:var(--onyx);border-color:var(--onyx);color:#fff}
+.chip[aria-pressed=true] i{color:var(--gold)}
+.card{border-radius:10px;transition:transform .25s var(--e-out),box-shadow .25s var(--e-out),border-color .15s}
+@media(hover:hover){.card:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(14,47,99,.1);border-color:#D3DAE6}}
+.card:active{transform:scale(.98)}
+.card .pr{color:var(--onyx);font-weight:800}
+.stamp{background:rgba(14,47,99,.88)}
+.panel{transition:transform .35s var(--e-pop)}
+.sheet .panel{transform:translateY(32px)}
+.sheet.open .panel{transform:none}
+.qb{transition:transform .15s var(--e-out),background-color .15s,border-color .15s}
+.qb:active{transform:scale(.95)}
+.fld input:focus,.fld textarea:focus{border-color:var(--onyx);box-shadow:0 0 0 3px rgba(14,47,99,.12)}
+.cats button[aria-pressed=true]{background:var(--onyx);border-color:var(--onyx);color:#fff}
+.btn{transition:transform .15s var(--e-out),opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn.main{background:var(--gold);color:var(--ink);font-weight:800}
+.stat{transition:transform .25s var(--e-out),box-shadow .25s var(--e-out)}
+@media(hover:hover){.stat.act:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(14,47,99,.1)}}
+.stat .v{font-weight:800;color:var(--onyx)}
+.stat.lead{background:linear-gradient(120deg,#0A2450,#0E2F63 55%,#1D4B8F);border-color:transparent}
+.stat.lead .v{color:var(--gold)}.stat.lead .l{color:#C9D3E6}
+.row:first-child .track b{background:var(--gold)}
+.row .track b{background:#C9D3E6;transform-origin:right;animation:grow .6s var(--e-out) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.login{background:radial-gradient(120% 90% at 80% 10%,#1D4B8F 0%,#0E2F63 55%,#0A2450 100%)}
+.login .mark small,.login label{color:#C9D3E6}
+.login input{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}
+.login input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,196,0,.25)}
+.login .btn{background:var(--gold);color:var(--ink);font-weight:800}
+.inst{border-color:rgba(255,255,255,.2);color:var(--gold)}
+.toast{background:var(--onyx);transition:opacity .2s var(--e-out),transform .3s var(--e-pop)}
+.js-motion .grid .card{animation:rise .35s var(--e-out) both;animation-delay:calc(var(--i,0) * 30ms)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== النسخة الثانية للوحة: نفس روح المتجر الجديد + حركة واضحة ===== */
+.top{position:sticky;overflow:visible}
+.top img{animation:logoIn .8s var(--e-pop) both}
+@keyframes logoIn{from{opacity:0;scale:.4;rotate:-20deg}to{opacity:1;scale:1;rotate:0deg}}
+.sprog{position:absolute;inset-inline:0;bottom:0;height:3px;background:var(--gold);transform-origin:100% 50%;transform:scaleX(0);pointer-events:none}
+/* الدخول: شبكة تتحرك وضوء أصفر */
+.login{position:relative;overflow:hidden;isolation:isolate}
+.login::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 35%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse 70% 60% at 50% 35%,#000 10%,transparent 75%);animation:gridmove 10s linear infinite}
+.login::after{content:"";position:absolute;z-index:-1;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,0,.32),rgba(255,196,0,0) 65%);top:-140px;right:-140px;animation:drift 12s ease-in-out infinite alternate}
+@keyframes gridmove{to{background-position:34px 34px,34px 34px}}
+@keyframes drift{to{transform:translate(-200px,320px) scale(1.2)}}
+.js-motion .login form>*{opacity:0;animation:fadeUp .7s var(--e-out) forwards}
+.js-motion .login form>:nth-child(1){animation-delay:.05s}.js-motion .login form>:nth-child(2){animation-delay:.18s}
+.js-motion .login form>:nth-child(3){animation-delay:.28s}.js-motion .login form>:nth-child(4){animation-delay:.36s}
+.js-motion .login form>:nth-child(5){animation-delay:.44s}.js-motion .login form>:nth-child(6){animation-delay:.52s}
+.login .mark img{animation:logoIn .9s var(--e-pop) .1s both,floaty 4s ease-in-out 1s infinite alternate}
+@keyframes floaty{to{translate:0 -6px}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.login .btn,.btn.main{position:relative;overflow:hidden}
+.login .btn::after,.btn.main::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%);transform:translateX(130%);animation:shine 3.6s ease-in-out infinite 1.2s}
+@keyframes shine{0%,60%{transform:translateX(130%)}100%{transform:translateX(-130%)}}
+/* تبديل الأقسام */
+.js-motion main>section:not([hidden]){animation:fadeUp .45s var(--e-out)}
+.tabs button[aria-selected=true] svg{animation:tabPop .5s var(--e-pop)}
+@keyframes tabPop{0%{scale:.6;rotate:-12deg}100%{scale:1;rotate:0deg}}
+/* الفلاتر */
+.js-motion .chips .chip{animation:chipIn .45s var(--e-pop) both;animation-delay:calc(var(--i,0) * 45ms)}
+@keyframes chipIn{from{opacity:0;scale:.7}to{opacity:1;scale:1}}
+/* البطاقات تطلع ويه السحب */
+.js-motion .grid .card{animation:none}
+.js-motion .grid .card.rv{opacity:0;transform:translateY(40px) scale(.94);transition:opacity .55s var(--e-out),transform .7s var(--e-out),box-shadow .25s,border-color .15s;transition-delay:calc(var(--i,0) * 60ms)}
+.js-motion .grid .card.rv.in{opacity:1;transform:none}
+.js-motion .grid .card.rv.done{transition-delay:0s}
+.js-motion .grid .card.rv .ph img{scale:1.15;transition:scale 1s var(--e-out)}
+.js-motion .grid .card.rv.in .ph img{scale:1}
+@media(hover:hover){.js-motion .grid .card.rv.in:hover{transform:translateY(-4px)}}
+.card .ph{overflow:hidden}
+/* المتابعة: البطاقات تطلع وتنعد */
+.js-motion .stats .stat{animation:popUp .55s var(--e-pop) both;animation-delay:calc(var(--i,0) * 70ms)}
+@keyframes popUp{from{opacity:0;transform:translateY(16px) scale(.92)}to{opacity:1;transform:none}}
+.stat.lead{position:relative;overflow:hidden}
+.stat.lead::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.18) 50%,transparent 65%);transform:translateX(130%);animation:shine 4.5s ease-in-out infinite 1s}
+/* شاشة التعديل */
+.sheet.open .qb{animation:popUp .45s var(--e-pop) both}
+.sheet.open .quick .qb:nth-child(2){animation-delay:.06s}.sheet.open .quick .qb:nth-child(3){animation-delay:.12s}
+.qb[aria-pressed=true] svg{animation:tabPop .45s var(--e-pop)}
+.sheet.open .ph-big img{animation:zoomIn .6s var(--e-out)}
+@keyframes zoomIn{from{scale:1.12;opacity:.4}to{scale:1;opacity:1}}
+/* موجة الضغط */
+.btn,.chip,.qb,.card,.stat.act,.tabs button{position:relative;overflow:hidden}
+.rip{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.22;transform:scale(0);animation:rip .6s var(--e-out) forwards}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+/* ارجع لفوك */
+.totop{position:fixed;left:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:29;width:46px;height:46px;border-radius:50%;background:#0A2450;display:grid;place-items:center;box-shadow:0 8px 22px rgba(10,36,80,.35);opacity:0;transform:translateY(24px) scale(.7);pointer-events:none;transition:opacity .3s,transform .45s var(--e-pop)}
+.totop.on{opacity:1;transform:none;pointer-events:auto}
+.totop svg{width:46px;height:46px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.totop .tk{stroke:rgba(255,255,255,.15);stroke-width:3}
+.totop .br{stroke:var(--gold);stroke-width:3;stroke-dasharray:126;stroke-dashoffset:126;transform:rotate(-90deg);transform-origin:23px 23px}
+.totop path{stroke:#fff;stroke-width:2.4}
+@media (prefers-reduced-motion:reduce){.login::before,.login::after,.login .mark img,.login .btn::after,.btn.main::after,.stat.lead::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -529,6 +643,51 @@ main{max-width:1100px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-ins
   if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
   if (ME && (ME.pin || !API)) start(); else $('login').hidden = false;
+})();
+</script>
+<script>
+/* حركة اللوحة: البطاقات تطلع ويه السحب، الأرقام تعد، موجة الضغط، شريط التقدم */
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasIO = 'IntersectionObserver' in window;
+  if (reduce || !hasIO) return;
+  document.documentElement.classList.add('js-motion');
+  const $ = (id) => document.getElementById(id);
+  const AR = '٠١٢٣٤٥٦٧٨٩';
+  const toAr = (n) => String(n).replace(/\d/g, (d) => AR[d]);
+  const num = (t) => parseInt(String(t).replace(/[٠-٩]/g, (d) => AR.indexOf(d)).replace(/\D/g, ''), 10);
+  // البطاقات
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const t = e.target; t.classList.add('in'); io.unobserve(t); setTimeout(() => t.classList.add('done'), 1200); }), { rootMargin: '0px 0px -5% 0px' });
+  const grid = $('grid');
+  const tagCards = () => { let i = 0; grid.querySelectorAll('.card:not(.rv)').forEach((c) => { c.classList.add('rv'); c.style.setProperty('--i', i++ % 8); io.observe(c); }); };
+  if (grid) { new MutationObserver(tagCards).observe(grid, { childList: true }); tagCards(); }
+  // الفلاتر
+  const chips = $('chips');
+  const tagChips = () => chips.querySelectorAll('.chip').forEach((c, i) => c.style.setProperty('--i', i));
+  if (chips) { new MutationObserver(tagChips).observe(chips, { childList: true }); tagChips(); }
+  // أرقام المتابعة تعد من الصفر
+  const stats = $('stats');
+  const countAll = () => stats.querySelectorAll('.stat').forEach((s, i) => { s.style.setProperty('--i', i); const v = s.querySelector('.v'); if (!v) return; const to = num(v.textContent); if (!to || isNaN(to)) return;
+    const t0 = performance.now(), D = 1100; const step = (t) => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); v.textContent = toAr(Math.round(to * e)); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
+  if (stats) { let busy = false; new MutationObserver(() => { if (busy) return; busy = true; requestAnimationFrame(() => { countAll(); setTimeout(() => { busy = false; }, 1200); }); }).observe(stats, { childList: true });
+    const sec = $('tab-stats'); if (sec) new MutationObserver(() => { if (!sec.hidden) countAll(); }).observe(sec, { attributes: true, attributeFilter: ['hidden'] }); }
+  // موجة الضغط
+  document.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('.btn, .chip, .qb, .card, .stat.act, .tabs button'); if (!b) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, s = document.createElement('span');
+    s.className = 'rip'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+    b.appendChild(s); setTimeout(() => s.remove(), 650);
+  }, { passive: true });
+  // شريط التقدم + ارجع لفوك
+  const top = document.querySelector('.top');
+  if (top) { const p = document.createElement('span'); p.className = 'sprog'; p.id = 'sProg'; top.appendChild(p); }
+  const tb = document.createElement('button'); tb.className = 'totop'; tb.type = 'button'; tb.setAttribute('aria-label', 'ارجع لفوك');
+  tb.innerHTML = '<svg viewBox="0 0 46 46" aria-hidden="true"><circle class="tk" cx="23" cy="23" r="20"/><circle class="br" cx="23" cy="23" r="20"/><path d="M23 30V16M17 22l6-6 6 6"/></svg>';
+  document.body.appendChild(tb); tb.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+  let raf = 0;
+  const onS = () => { raf = 0; const h = document.documentElement.scrollHeight - innerHeight, k = h > 0 ? Math.min(1, scrollY / h) : 0;
+    const p = $('sProg'); if (p) p.style.transform = `scaleX(${k})`; tb.classList.toggle('on', scrollY > 700); tb.querySelector('.br').style.strokeDashoffset = String(126 * (1 - k)); };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(onS); }, { passive: true });
 })();
 </script>
 </body>
