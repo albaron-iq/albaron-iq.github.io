@@ -42,12 +42,20 @@ def rows():
 
 
 def cover(total):
-    im = Image.new('RGB', (PW, PH), NAVY); d = ImageDraw.Draw(im)
-    crown(d, PW / 2, 520, 300, YEL)
-    d.text((PW / 2, 820), 'البارون', font=F(170), fill=(255, 255, 255), anchor='mm', direction='rtl')
-    d.text((PW / 2, 960), 'كتالوج قطع غيار السيارات', font=F(56, 'SemiBold'), fill=(201, 211, 230), anchor='mm', direction='rtl')
-    d.rounded_rectangle((PW / 2 - 260, 1040, PW / 2 + 260, 1120), 40, fill=YEL)
-    d.text((PW / 2, 1080), 'جملة فقط · السنك، بغداد', font=F(36), fill=NAVY, anchor='mm', direction='rtl')
+    # الشعار الكامل (logo-full.webp) فوق خلفية متدرجة بنفس ألوانه حتى يندمج بدون حواف
+    import numpy as np
+    from PIL import ImageFilter
+    L = Image.open('logo-full.webp').convert('RGB'); S = 1060; s = S / L.width; L = L.resize((S, S), Image.LANCZOS)
+    ox, oy = (PW - S) // 2, 40
+    y, x = np.mgrid[0:PH, 0:PW]; t = np.clip(np.hypot(x - PW / 2, y - (oy + 900 * s)) / (1450 * s), 0, 1) ** 1.4
+    nv, dk = np.array(NAVY, float), np.array((6, 22, 51), float)
+    im = Image.fromarray((nv * (1 - t[..., None]) + dk * t[..., None]).astype(np.uint8))
+    m = Image.new('L', (S, S), 0); ImageDraw.Draw(m).rounded_rectangle((25, 25, S - 25, S - 25), 120, fill=255)
+    im.paste(L, (ox, oy), m.filter(ImageFilter.GaussianBlur(22)))
+    d = ImageDraw.Draw(im)
+    d.text((PW / 2, 1185), 'كتالوج قطع غيار السيارات', font=F(60, 'SemiBold'), fill=(255, 255, 255), anchor='mm', direction='rtl')
+    d.rounded_rectangle((PW / 2 - 260, 1265, PW / 2 + 260, 1345), 40, fill=YEL)
+    d.text((PW / 2, 1305), 'جملة فقط · السنك، بغداد', font=F(36), fill=NAVY, anchor='mm', direction='rtl')
     d.text((PW / 2, 1560), ST.ard(str(total)) + ' قطعة بالصور والأسعار', font=F(34, 'SemiBold'), fill=(201, 211, 230), anchor='mm', direction='rtl')
     d.text((PW / 2, 1620), 'الأسعار قابلة للتغيير — اسألنا قبل الطلب', font=F(28, 'SemiBold'), fill=(150, 165, 195), anchor='mm', direction='rtl')
     return im
