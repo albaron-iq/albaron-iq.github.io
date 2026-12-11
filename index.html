@@ -23,7 +23,8 @@
   "openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"06:00","closes":"17:00"}],
   "areaServed":{"@type":"Country","name":"العراق"},
   "paymentAccepted":"نقداً عند الاستلام، ماستر كارد",
-  "hasMap":"https://urldra.cloud.huawei.com/DfQdnewLJu",
+  "hasMap":"https://www.google.com/maps/search/?api=1&query=33.3325,44.4026",
+  "geo":{"@type":"GeoCoordinates","latitude":33.3325,"longitude":44.4026},
   "sameAs":["https://www.facebook.com/profile.php?id=61579282667448"]},
  {"@type":"WebSite","@id":"https://albaron-iq.github.io/#site","name":"وكالة البارون","url":"https://albaron-iq.github.io/","inLanguage":"ar"}
 ]}
@@ -688,6 +689,9 @@ main .wrap{counter-reset:sec}
 @keyframes lgSheen{0%{transform:translateX(-140%) skewX(-18deg)}30%,100%{transform:translateX(480%) skewX(-18deg)}}
 @media (prefers-reduced-motion:reduce){.brandmark *,.logo .sheen::before{animation:none!important}}
 .foot .logo .brandlogo{height:60px;width:auto;display:block}
+
+/* إحداثيات المحل */
+.foot .coords{margin:8px 0 2px;font-size:13px;color:#C9D3E6;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.foot .coords b{color:#fff;font-variant-numeric:tabular-nums}.foot .cc{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;min-height:32px}
 </style>
 </head>
 <body>
@@ -805,7 +809,7 @@ main .wrap{counter-reset:sec}
           <a href="tel:07902702349">حاج مروان · <span dir="ltr">٠٧٩٠&lrm; ٢٧٠&lrm; ٢٣٤٩</span></a>
         </div>
         <div><h4>معلومات الطلب</h4><p>أقل قائمة ٥٠٬٠٠٠ دينار</p><p>التوصيل ٥٬٠٠٠ إلى ١٠٬٠٠٠ دينار</p><p>الأسعار تتأكد عند الطلب</p></div>
-        <div><h4>زورونا</h4><a href="https://urldra.cloud.huawei.com/DfQdnewLJu" target="_blank" rel="noopener" class="map">موقعنا على الخريطة</a><a href="https://www.facebook.com/profile.php?id=61579282667448" target="_blank" rel="noopener">صفحتنا على فيسبوك</a></div>
+        <div><h4>زورونا</h4><a href="https://www.google.com/maps/search/?api=1&amp;query=33.3325,44.4026" target="_blank" rel="noopener" class="map" id="mapLink">موقعنا على الخريطة</a><p class="coords">الإحداثيات: <b dir="ltr">33.3325, 44.4026</b><button type="button" id="copyCoords" class="cc">نسخ</button></p><a href="https://urldra.cloud.huawei.com/DfQdnewLJu" target="_blank" rel="noopener">الموقع على خرائط هواوي</a><a href="https://www.facebook.com/profile.php?id=61579282667448" target="_blank" rel="noopener">صفحتنا على فيسبوك</a></div>
       </div>
       <div class="copy">© وكالة البارون</div>
     </div>
@@ -971,5 +975,13 @@ main .wrap{counter-reset:sec}
 })();
 </script>
 
+<script>
+/* زر الخريطة يفتح أي تطبيق خرائط: أندرويد يسأل بأي تطبيق، آيفون يفتح خرائط أبل، والحاسبة گوگل ماب */
+(() => { const a = document.getElementById('mapLink'); if (!a) return; const L = '33.3325,44.4026', n = encodeURIComponent('وكالة البارون'); const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) { a.href = 'geo:' + L + '?q=' + L + '(' + n + ')'; a.removeAttribute('target'); }
+  else if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document)) { a.href = 'https://maps.apple.com/?ll=' + L + '&q=' + n; }
+  const c = document.getElementById('copyCoords'); if (c) c.addEventListener('click', () => { const t = '33.3325, 44.4026'; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { c.textContent = 'انسخت ✓'; setTimeout(() => { c.textContent = 'نسخ'; }, 1600); }).catch(() => {}); });
+})();
+</script>
 </body>
 </html>
