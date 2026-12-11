@@ -317,8 +317,43 @@ def make_poster(row, im, al):
     return canvas
 
 
+# صور بمربعات ملصق محددة يدوياً (data/studio_boxes.json: pid -> [[x0,y0,x1,y1],...] بإحداثيات img/):
+# نخلي خلفية الصورة الأصلية مثل ما هي، ونحط الملصق الموحد فوق مربع الملصق/الكتابة القديمة بنفس حجمه ومكانه بالضبط
+BOXES = json.load(open('data/studio_boxes.json')) if os.path.exists('data/studio_boxes.json') else {}
+
+
+def make_keep(row, im, sure):
+    W, H = im.size
+    k = min(F / W, F / H)
+    w2, h2 = int(W * k), int(H * k); ox, oy = (F - w2) // 2, (F - h2) // 2
+    frame = backdrop(F, F)
+    ph = im.resize((w2, h2), Image.LANCZOS)
+    mk = Image.new('L', (w2, h2), 0); ImageDraw.Draw(mk).rounded_rectangle((0, 0, w2 - 1, h2 - 1), 22, fill=255)
+    sh = Image.new('L', (F, F), 0); ImageDraw.Draw(sh).rounded_rectangle((ox, oy + 8, ox + w2, oy + h2 + 8), 22, fill=55)
+    frame.paste((40, 50, 80), mask=sh.filter(ImageFilter.GaussianBlur(14)))
+    frame.paste(ph, (ox, oy), mk)
+    canvas = Image.new('RGB', (S, S), (243, 245, 248))
+    shf = Image.new('L', (S, S), 0); ImageDraw.Draw(shf).rounded_rectangle((fx, fy + 6, fx + F, fy + F + 6), 30, fill=45)
+    canvas.paste((30, 40, 70), mask=shf.filter(ImageFilter.GaussianBlur(12)))
+    mk2 = Image.new('L', (F, F), 0); ImageDraw.Draw(mk2).rounded_rectangle((0, 0, F - 1, F - 1), 30, fill=255)
+    canvas.paste(frame, (fx, fy), mk2)
+    for b in sure:
+        b = (fx + ox + b[0] * k, fy + oy + b[1] * k, fx + ox + b[2] * k, fy + oy + b[3] * k)
+        tag(canvas, tuple(int(round(v)) for v in b), row['name'], row['price'], shadow=False)
+    row['mode'] = f'keep (given boxes={len(sure)})'
+    d = ImageDraw.Draw(canvas); fr = font(24, 'SemiBold'); t = 'رقم ' + ard(row['n'])
+    w = d.textlength(t, font=fr, direction='rtl') + 28
+    bx = (fx + F - 16 - w, fy + 16, fx + F - 16, fy + 58)
+    d.rounded_rectangle(bx, 21, fill=NAVY)
+    d.text(((bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2), t, font=fr, fill=(255, 255, 255), anchor='mm', direction='rtl')
+    return canvas
+
+
 def make(row):
-    im = Image.open(f"img/{row['pid']}.jpg").convert('RGB'); im.thumbnail((1100, 1100), Image.LANCZOS)
+    im = Image.open(f"img/{row['pid']}.jpg").convert('RGB')
+    if str(row['pid']) in BOXES:  # المربعات بإحداثيات ملف img/ نفسه
+        return make_keep(row, im, [tuple(b) for b in BOXES[str(row['pid'])]])
+    im.thumbnail((1100, 1100), Image.LANCZOS)
     rgb = np.asarray(im); H, W = rgb.shape[:2]
     pills = sticker_mask(rgb); tb = _tb(im)
     if is_poster(rgb):
