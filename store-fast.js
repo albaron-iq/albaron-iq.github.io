@@ -401,23 +401,44 @@
     const text = String(p.name).slice(0, 150) + '. ' + (fmt(p) ? 'السعر ' + num(p) + ' دينار' : 'السعر عند الاستفسار');
     if (ttsAudio) { ttsAudio.pause(); ttsAudio = null; }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
-    const fallback = () => { if (!('speechSynthesis' in window)) return; const vs = speechSynthesis.getVoices(); const v = vs.find((x) => /^ar([-_]|$)/i.test(x.lang)); const u = new SpeechSynthesisUtterance(text); u.lang = v ? v.lang : 'ar-SA'; if (v) u.voice = v; u.rate = 0.9; speechSynthesis.speak(u); };
+    const fallback = () => { if (!('speechSynthesis' in window)) { say('ما گدرنا نشغل الصوت بهذا المتصفح'); return; } const vs = speechSynthesis.getVoices(); const v = vs.find((x) => /^ar([-_]|$)/i.test(x.lang)); if (!v && vs.length) { say('جهازك ما بيه صوت عربي للقراءة'); return; } const u = new SpeechSynthesisUtterance(text); u.lang = v ? v.lang : 'ar-SA'; if (v) u.voice = v; u.rate = 0.9; speechSynthesis.speak(u); };
     const play = (src, next) => { const a = new Audio(src); ttsAudio = a; let f = false; const fail = () => { if (f) return; f = true; next(); }; a.onerror = fail; const pl = a.play(); if (pl && pl.catch) pl.catch(fail); };
     const live = () => play('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q=' + encodeURIComponent(text), fallback);
     const old = () => { if (window.crypto && crypto.subtle) crypto.subtle.digest('SHA-1', new TextEncoder().encode(text)).then((b) => { const h = [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 16); play('audio/' + h + '.mp3', live); }).catch(live); else live(); };
+    $('speak').classList.add('busy'); setTimeout(() => $('speak').classList.remove('busy'), 4000);
     if (VOICE[p.id] && !p.old) play('audio/v/' + p.id + '_' + VOICE[p.id] + '.mp3', old); else old();
   }
+  // رسالة قصيرة أسفل الشاشة (للمايك والسماعة)
+  let mt = null;
+  function say(msg, link) {
+    const t = $('toast'); t.innerHTML = `<span>${msg}</span>` + (link ? `<a href="${link[1]}" target="_blank" rel="noopener" style="margin-inline-start:auto;color:var(--y);font-weight:700;white-space:nowrap;text-decoration:none">${link[0]}</a>` : '');
+    t.classList.add('on'); clearTimeout(mt); clearTimeout(tt); mt = setTimeout(() => t.classList.remove('on'), link ? 5000 : 3000);
+  }
+  const WA_VOICE = () => ['دز فويس', `https://wa.me/${WA}?text=${encodeURIComponent('السلام عليكم، رح ادزلكم فويس بطلبي')}`];
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let rec = null;
-  function listen() {
-    if (!SR) { window.open(`https://wa.me/${WA}?text=${encodeURIComponent('السلام عليكم، رح ادزلكم فويس بطلبي')}`, '_blank'); return; }
-    if (rec) { try { rec.stop(); } catch (e) {} return; }
-    rec = new SR(); rec.lang = 'ar-IQ'; rec.interimResults = true;
-    $('mic').classList.add('rec'); $('q').placeholder = 'احجي هسه… مثلاً طرمبة بنزين سوناتا';
-    rec.onresult = (ev) => { const t = Array.from(ev.results).map((r) => r[0].transcript).join(' '); $('q').value = t; setQ(t); };
-    rec.onend = () => { rec = null; $('mic').classList.remove('rec'); $('q').placeholder = 'دوّر على قطعة… أو اضغط المايك'; };
-    rec.onerror = () => { try { rec.stop(); } catch (e) {} };
-    try { rec.start(); } catch (e) { rec = null; $('mic').classList.remove('rec'); }
+  const INAPP = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok|; wv\)/i.test(navigator.userAgent);
+  let rec = null, recTimer = null, heard = '';
+  function micOff() { clearTimeout(recTimer); $('mic').classList.remove('rec'); $('mic').setAttribute('aria-pressed', 'false'); $('q').placeholder = 'دوّر على قطعة… أو اضغط المايك'; }
+  function listen(lang) {
+    if (rec) { try { rec.stop(); } catch (e) { /* */ } return; }
+    if (!SR || INAPP) { say(INAPP ? 'البحث بالصوت ما يشتغل داخل هذا التطبيق. افتح الموقع بكروم، أو' : 'متصفحك ما يدعم البحث بالصوت، تگدر', WA_VOICE()); return; }
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost') { say('البحث بالصوت يحتاج رابط الموقع الآمن https'); return; }
+    const r = new SR(); rec = r; heard = '';
+    r.lang = typeof lang === 'string' ? lang : 'ar-IQ'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+    $('mic').classList.add('rec'); $('mic').setAttribute('aria-pressed', 'true'); $('q').value = ''; $('q').placeholder = 'احجي هسه… مثلاً طرمبة بنزين سوناتا';
+    r.onresult = (ev) => { let t = ''; for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; t = t.replace(/\s+/g, ' ').trim(); if (!t) return; heard = t; $('q').value = t; setQ(t); };
+    r.onerror = (ev) => {
+      const er = ev && ev.error;
+      if (er === 'language-not-supported' && r.lang !== 'ar-SA') { rec = null; micOff(); setTimeout(() => listen('ar-SA'), 50); r.onend = null; return; }
+      if (er === 'not-allowed' || er === 'service-not-allowed') say('لازم تسمح للمايك: من إعدادات المتصفح ← الموقع ← المايكروفون. أو', WA_VOICE());
+      else if (er === 'no-speech') say('ما سمعنا صوت، اضغط المايك واحجي مرة ثانية');
+      else if (er === 'network') say('البحث بالصوت يحتاج نت، جرب مرة ثانية');
+      else if (er === 'audio-capture') say('ما لگينا مايك بجهازك. تگدر', WA_VOICE());
+      else if (er && er !== 'aborted') say('ما اشتغل المايك هسه، جرب مرة ثانية');
+    };
+    r.onend = () => { rec = null; micOff(); if (heard) { $('q').blur(); $('sugg').hidden = true; toList(); } };
+    recTimer = setTimeout(() => { try { r.stop(); } catch (e) { /* */ } }, 9000);
+    try { r.start(); } catch (e) { rec = null; micOff(); say('ما اشتغل المايك هسه، جرب مرة ثانية'); }
   }
 
   // ===== المساعد =====
@@ -478,7 +499,7 @@
   $('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('q').blur(); $('sugg').hidden = true; toList(); } });
   $('sugg').addEventListener('pointerdown', (e) => e.preventDefault());
   $('clr').onclick = () => { $('q').value = ''; setQ(''); $('q').focus(); };
-  $('mic').onclick = listen;
+  $('mic').onclick = () => listen();
   $('sort').onchange = (e) => { S.sort = e.target.value; S.shown = PAGE; render(); };
   const VIEW_I = { grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>', list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>' };
   const setView = (v) => { $('grid').classList.toggle('list', v === 'list'); $('view').innerHTML = VIEW_I[v]; $('view').setAttribute('aria-label', v === 'list' ? 'عرض بالصور' : 'عرض كقائمة'); st('albaron_view', v); };
