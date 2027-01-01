@@ -35,7 +35,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400..800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400..800&display=swap"></noscript>
 <style>
 :root{
   --bg:#F7F3EC;--paper:#FFFDF9;--card:#FFFFFF;--ink:#23211C;--sub:#6E685D;--faint:#A69F92;--line:#EAE3D6;--soft:#F1EBE0;
@@ -882,7 +882,7 @@ main .wrap{counter-reset:sec}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js?v=29"></script>
-<script src="store.js?v=2" defer></script>
+<script src="store-fast.js?v=1" defer></script>
 <script>
 /* حركة بكل الصفحة: دخول البانر، كلمات تتبدل، أرقام تعد، ظهور ويه السحب، طيران القطعة للسلة، موجة الضغط، شريط التقدم */
 (() => {
